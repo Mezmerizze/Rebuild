@@ -1,0 +1,40 @@
+---
+import Split from './ui/Split.astro';
+import Icon from './ui/Icon.astro';
+
+const steps = [
+  {
+    name: 'Ship',
+    icon: 'package' as const,
+    text: 'Only the worn layer ships, in a box sized to send the old one back. Pre-paid label inside.',
+  },
+  {
+    name: 'Swap',
+    icon: 'swap' as const,
+    text: 'Unseat along the datum band, seat the new part. No tools, no glue.',
+  },
+  {
+    name: 'Return',
+    icon: 'return' as const,
+    text: 'Send the old Base or Core back. You get store credit; it enters the grinding stream.',
+  },
+];
+---
+
+<section id="loop" class="section">
+  <div class="wrap loop">
+    <Split class="display h2" text="The box brings the old part back." />
+    <ol class="steps" data-loop>
+      <span class="loop-line" aria-hidden="true"></span>
+      {steps.map((s, i) => (
+        <li data-reveal style={`--d:${i * 80}ms`}>
+          <div class="step-head">
+            <span class="step-icon" data-icon={s.icon} aria-hidden="true"><Icon name={s.icon} /></span>
+            <h3>{s.name}</h3>
+          </div>
+          <p>{s.text}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

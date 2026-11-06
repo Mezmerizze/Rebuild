@@ -1,0 +1,94 @@
+---
+import { Image } from 'astro:assets';
+import Split from './ui/Split.astro';
+import topImg from '../assets/system-top.webp';
+import middleImg from '../assets/system-middle.webp';
+import bottomImg from '../assets/system-bottom.webp';
+
+const parts = [
+  { id: 'skin', name: 'Skin', text: 'The upper. Chosen by condition, swapped with the season.' },
+  { id: 'core', name: 'Core', text: 'The midsole. T-Rib locks it vertically; Lateral Keyway stops shear.' },
+  { id: 'base', name: 'Base', text: "The outsole. Wears fastest, so it's the cheapest part to replace." },
+];
+---
+
+<section id="system" class="system-section" data-story>
+  <div class="system-sticky">
+    <div class="wrap system">
+      <!-- Left side: sticky heading and layer parts list -->
+      <div class="sys-left">
+        <Split class="display h2 sys-head" text="Three parts. One datum." />
+        <ol class="parts">
+          {parts.map((p, i) => (
+            <li
+              data-part={p.id}
+              data-name={p.name}
+              data-active={i === 0 ? '' : undefined}
+              tabindex="0"
+              role="button"
+              aria-label={`Select ${p.name} layer`}
+            >
+              <h3>{p.name}</h3>
+              <p>{p.text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <!-- Right side: fixed shoe exploded view -->
+      <figure class="sys-fig figure">
+        <div class="figure-head">
+          <span class="fig-name" data-fig-name aria-live="polite">Skin</span>
+        </div>
+
+        <div
+          class="fig"
+          id="rb-fig"
+          data-view="exploded"
+          data-active="skin"
+          role="img"
+          aria-label="Exploded view of the shoe: Skin lifted above the Core, Base dropped below"
+        >
+          <!-- Ground contact shadow -->
+          <div class="fig-shadow" aria-hidden="true"></div>
+
+          <!-- Layer 1: Skin (Upper) -->
+          <div class="fig-layer" data-layer="skin">
+            <Image
+              src={topImg}
+              alt="Skin layer: The upper"
+              widths={[600, 900, 1400]}
+              sizes="(max-width: 960px) 90vw, 680px"
+              loading="eager"
+              class="fig-img"
+            />
+          </div>
+
+          <!-- Layer 2: Core (Midsole) -->
+          <div class="fig-layer" data-layer="core">
+            <Image
+              src={middleImg}
+              alt="Core layer: The midsole"
+              widths={[600, 900, 1400]}
+              sizes="(max-width: 960px) 90vw, 680px"
+              loading="eager"
+              class="fig-img"
+            />
+          </div>
+
+          <!-- Layer 3: Base (Outsole) -->
+          <div class="fig-layer" data-layer="base">
+            <Image
+              src={bottomImg}
+              alt="Base layer: The outsole"
+              widths={[600, 900, 1400]}
+              sizes="(max-width: 960px) 90vw, 680px"
+              loading="eager"
+              class="fig-img"
+            />
+          </div>
+        </div>
+      </figure>
+    </div>
+  </div>
+</section>

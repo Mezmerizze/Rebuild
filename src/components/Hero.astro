@@ -1,0 +1,25 @@
+---
+import { Image } from 'astro:assets';
+import shoe from '../assets/hero.webp';
+import Split from './ui/Split.astro';
+import Button from './ui/Button.astro';
+---
+
+<section id="top" class="hero-shell">
+  <div class="hero">
+    <div class="hero-par" data-parallax="0.12">
+      <div class="hero-media">
+        <Image src={shoe} alt="The RE:BUILD shoe with its Base separated below the upper" widths={[828, 1280, 1920, 2576]} sizes="(max-width: 720px) 100vw, 1400px" loading="eager" fetchpriority="high" />
+      </div>
+    </div>
+    <div class="hero-shade"></div>
+    <div class="hero-copy">
+      <Split as="h1" class="display" text="Engineered in parts.|*Worn as one.*" reveal={false} />
+      <p>Skin, Core and Base lock to one fixed reference band. When a part wears out, replace the part.</p>
+      <div class="actions">
+        <Button href="#builder" label="Build your pair" magnetic />
+        <Button href="#system" label="See how it locks" variant="ghost" />
+      </div>
+    </div>
+  </div>
+</section>

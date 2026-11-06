@@ -1,0 +1,28 @@
+---
+import { Image } from 'astro:assets';
+import shoeSole from '../assets/manifesto-shoe.webp';
+import Split from './ui/Split.astro';
+---
+
+<section class="section" aria-label="Manifesto">
+  <div class="wrap manifesto-wrap">
+    <div class="manifesto-stage">
+      <Split
+        class="display manifesto"
+        reveal={false}
+        data-read
+        text="Built different. A shoe|is not one product. It|is *three* wear cycles.|When one part goes,|only that part goes."
+      />
+      <div class="manifesto-overlay" data-parallax="0.08" aria-hidden="true">
+        <Image
+          src={shoeSole}
+          alt=""
+          widths={[500, 750, 1000, 1500, 1792]}
+          sizes="(max-width: 720px) 75vw, 440px"
+          loading="lazy"
+          class="manifesto-overlay-img"
+        />
+      </div>
+    </div>
+  </div>
+</section>

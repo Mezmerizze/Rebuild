@@ -1,0 +1,626 @@
+---
+/*
+  Showcase: one levitating shoe, switched by model.
+  Picking a model drops the current shoe out of frame and lowers the new one
+  in from above, where it catches on a spring and keeps floating.
+  Shoes are background-free cutouts of the Drops product shots (src/assets/cutouts).
+*/
+import { Image } from 'astro:assets';
+import Icon from './ui/Icon.astro';
+
+import arcticChalk from '../assets/cutouts/arctic-chalk.webp';
+import cobaltStreet from '../assets/cutouts/cobalt-street.webp';
+import desertOchre from '../assets/cutouts/desert-ochre.webp';
+import earthAllterrain from '../assets/cutouts/earth-allterrain.webp';
+import tripleCarbon from '../assets/cutouts/triple-carbon.webp';
+import emeraldCourt from '../assets/cutouts/emerald-court.webp';
+import sageSlate from '../assets/cutouts/sage-slate.webp';
+import charcoalVolt from '../assets/cutouts/charcoal-volt.webp';
+
+const SIZES = [40, 41, 42, 43, 44, 45];
+
+const models = [
+  {
+    id: 'arctic-chalk',
+    colorway: 'Arctic / Chalk',
+    word: 'Arctic',
+    category: 'Pure Minimalist Runner',
+    price: 145,
+    desc: 'A white mesh Skin on a chalk Base, cut back to the essentials. The everyday runner that goes with everything you already own.',
+    stock: 'In stock · ships in 2 days',
+    soldOut: [45],
+    bg: '#eceff2',
+    ink: '#d5dce3',
+    img: arcticChalk,
+  },
+  {
+    id: 'cobalt-street',
+    colorway: 'Cobalt / Street',
+    word: 'Cobalt',
+    category: 'Performance Modular',
+    price: 140,
+    desc: 'Cobalt mesh over a street Base with a grippy orange heel. Built for long city days that turn into evening runs.',
+    stock: 'In stock · ships in 2 days',
+    soldOut: [40],
+    bg: '#e7ecf7',
+    ink: '#cad6f0',
+    img: cobaltStreet,
+  },
+  {
+    id: 'desert-ochre',
+    colorway: 'Desert Ochre',
+    word: 'Desert',
+    category: 'Terracotta Terrain Edition',
+    price: 155,
+    desc: 'Ochre and terracotta on a gum-toned Base with deeper lugs. Made for dry trails, gravel and dust.',
+    stock: 'Low stock · ships in 3 days',
+    soldOut: [41, 44],
+    bg: '#f4ece3',
+    ink: '#e8d5c0',
+    img: desertOchre,
+  },
+  {
+    id: 'earth-allterrain',
+    colorway: 'Earth / All-Terrain',
+    word: 'Earth',
+    category: 'All-Weather Expedition',
+    price: 160,
+    desc: 'Forest green and sand on our toughest Base. It grips wet rock, sheds mud, and takes a fresh sole when the lugs wear down.',
+    stock: 'In stock · ships in 2 days',
+    soldOut: [],
+    bg: '#e9eee6',
+    ink: '#d1dcca',
+    img: earthAllterrain,
+  },
+  {
+    id: 'triple-carbon',
+    colorway: 'Triple Carbon',
+    word: 'Carbon',
+    category: 'Stealth Technical Edition',
+    price: 165,
+    desc: 'Black on black, with a single orange pull tab. The quietest pair in the line, made for the commute and late nights.',
+    stock: 'In stock · ships in 2 days',
+    soldOut: [42],
+    bg: '#e8e8ea',
+    ink: '#d3d3d8',
+    img: tripleCarbon,
+  },
+  {
+    id: 'emerald-court',
+    colorway: 'Emerald / Court',
+    word: 'Emerald',
+    category: 'Modular Court Edition',
+    price: 150,
+    desc: 'A deep green Skin on a flat white court Base. Low-profile grip for courts, studios and pavement.',
+    stock: 'In stock · ships in 2 days',
+    soldOut: [43],
+    bg: '#e3eee8',
+    ink: '#c4dbce',
+    img: emeraldCourt,
+  },
+  {
+    id: 'sage-slate',
+    colorway: 'Sage / Slate',
+    word: 'Sage',
+    category: 'Architectural Mist Edition',
+    price: 150,
+    desc: 'Soft sage over a slate-gray heel. A calm colorway with full cushioning for long days on your feet.',
+    stock: 'In stock · ships in 2 days',
+    soldOut: [],
+    bg: '#e8eeec',
+    ink: '#cfdcd7',
+    img: sageSlate,
+  },
+  {
+    id: 'charcoal-volt',
+    colorway: 'Charcoal / Volt',
+    word: 'Volt',
+    category: 'High-Vis Technical',
+    price: 155,
+    desc: 'A charcoal Skin with volt laces and a red heel. High-visibility details for early mornings and late runs.',
+    stock: 'Low stock · ships in 3 days',
+    soldOut: [40, 41],
+    bg: '#eef0e4',
+    ink: '#dae2bd',
+    img: charcoalVolt,
+  },
+];
+
+const first = models[0];
+const pad = (n: number) => String(n).padStart(2, '0');
+const price = (n: number) => `€ ${n}`;
+// Everything the script needs to swap a model, minus the images
+const clientData = models.map(({ img, ...rest }) => rest);
+---
+
+<section
+  id="showcase"
+  class="sc"
+  aria-label="Choose your model"
+  style={`--bg:${first.bg}`}
+  data-showcase
+  data-models={JSON.stringify(clientData)}
+>
+  <div class="wrap sc-grid">
+    <!-- Left: what it is -->
+    <div class="sc-info" data-reveal>
+      <p class="sc-eyebrow" data-field="category">{first.category}</p>
+      <h2 class="sc-title">
+        <span class="sc-series">RE:BUILD 01</span>
+        <span class="sc-colorway" data-field="colorway">{first.colorway}</span>
+      </h2>
+      <p class="sc-desc" data-field="desc">{first.desc}</p>
+
+      <div class="sc-nav">
+        <button type="button" class="sc-arrow" data-step="-1" aria-label="Previous model">
+          <Icon name="arrow-left" />
+        </button>
+        <p class="sc-count" aria-hidden="true">
+          <span data-field="index">01</span><span class="sc-count-total"> / {pad(models.length)}</span>
+        </p>
+        <button type="button" class="sc-arrow" data-step="1" aria-label="Next model">
+          <Icon name="arrow-right" />
+        </button>
+      </div>
+    </div>
+
+    <!-- Center: the levitating shoe -->
+    <div class="sc-stage" data-stage>
+      <div class="sc-words" aria-hidden="true">
+        {models.map((m, i) => (
+          <span class="sc-word" data-state={i === 0 ? 'in' : 'wait'} style={`color:${m.ink}`}>{m.word}</span>
+        ))}
+      </div>
+
+      <div class="sc-float">
+        <div class="sc-shoes">
+          {models.map((m, i) => (
+            <Image
+              src={m.img}
+              alt={i === 0 ? `RE:BUILD 01 ${m.colorway}, side view` : ''}
+              widths={[480, 720, 960]}
+              sizes="(max-width: 960px) 88vw, 560px"
+              loading={i === 0 ? 'eager' : 'lazy'}
+              class="sc-shoe"
+              data-state={i === 0 ? 'in' : 'wait'}
+              draggable="false"
+            />
+          ))}
+        </div>
+      </div>
+
+      <div class="sc-shadow-wrap" aria-hidden="true"><div class="sc-shadow"></div></div>
+    </div>
+
+    <!-- Right: configure and buy -->
+    <form class="sc-buy" data-reveal style="--d:120ms" novalidate>
+      <fieldset class="sc-block">
+        <legend class="sc-label">Size <span class="sc-unit">EU</span></legend>
+        <div class="sc-sizes">
+          {SIZES.map((s) => (
+            <label class="sc-size">
+              <input type="radio" name="sc-size" value={s} disabled={first.soldOut.includes(s)} />
+              <span>{s}</span>
+            </label>
+          ))}
+        </div>
+        <p class="sc-stock" data-field="stock">{first.stock}</p>
+      </fieldset>
+
+      <div class="sc-block sc-price-row">
+        <span class="sc-label">Price</span>
+        <span class="sc-price" data-field="price">{price(first.price)}</span>
+      </div>
+
+      <fieldset class="sc-block">
+        <legend class="sc-label">Model</legend>
+        <div class="sc-models">
+          {models.map((m, i) => (
+            <label class="sc-model" title={m.colorway}>
+              <input type="radio" name="sc-model" value={i} checked={i === 0} />
+              <Image src={m.img} alt="" widths={[120, 180]} sizes="72px" loading="lazy" class="sc-thumb" />
+              <span class="sr">{m.colorway}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div class="sc-actions">
+        <button type="submit" class="btn btn-ink sc-cart">
+          <span class="btn-label" data-text="Add to cart"><span>Add to cart</span></span>
+        </button>
+        <button type="button" class="sc-wish" aria-pressed="false" aria-label={`Save ${first.colorway} to wishlist`} data-wish>
+          <Icon name="heart" class="sc-heart" />
+          <Icon name="heart-fill" class="sc-heart-fill" />
+        </button>
+      </div>
+      <a href="#builder" class="sc-custom u-link">Customize this pair in the Builder</a>
+      <p class="sc-status" role="status" aria-live="polite" data-status></p>
+    </form>
+  </div>
+</section>
+
+<style>
+  .sc {
+    --sc-land: linear(0, 0.043, 0.147, 0.28, 0.421, 0.555, 0.675, 0.776, 0.856, 0.918, 0.964, 0.995, 1.015, 1.026, 1.031, 1.031, 1.029, 1.026, 1.021, 1.017, 1.013, 1.009, 1.006, 1.004, 1);
+    position: relative;
+    overflow: hidden;
+    padding: clamp(72px, 9vw, 120px) 0;
+    background-color: var(--bg);
+    transition: background-color 700ms var(--ease-out);
+  }
+  @supports not (transition-timing-function: linear(0, 1)) {
+    .sc { --sc-land: cubic-bezier(0.22, 1.12, 0.36, 1); }
+  }
+  /* Soft light pool behind the shoe */
+  .sc::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(60% 55% at 50% 52%, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 70%);
+    pointer-events: none;
+  }
+
+  .sc-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(200px, 1fr) minmax(0, 2.1fr) minmax(250px, 1fr);
+    align-items: center;
+    gap: clamp(24px, 3vw, 48px);
+  }
+
+  /* Left column -------------------------------------------------------- */
+  .sc-eyebrow { font: 500 15px/1.4 var(--ui); color: var(--muted); }
+  .sc-title { margin-top: 18px; font: 700 clamp(26px, 2.4vw, 34px)/1.12 var(--ui); letter-spacing: -0.01em; color: var(--ink); }
+  .sc-series, .sc-colorway { display: block; }
+  .sc-desc { margin-top: 28px; max-width: 30ch; font: 400 14px/1.6 var(--ui); color: var(--muted); }
+  .sc-eyebrow, .sc-colorway, .sc-desc, .sc-price, .sc-stock, [data-field='index'] { display: block; }
+  .sc-colorway { min-height: 1.12em; }
+
+  .sc-nav { display: flex; align-items: center; gap: 14px; margin-top: 44px; }
+  .sc-count { font: 600 13px/1 var(--ui); letter-spacing: 0.08em; font-variant-numeric: tabular-nums; color: var(--ink); min-width: 5.5ch; text-align: center; }
+  .sc-count [data-field='index'] { display: inline-block; }
+  .sc-count-total { color: var(--muted); }
+  .sc-arrow {
+    display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+    border: 1px solid var(--line-strong); border-radius: 50%; background: rgba(255, 255, 255, 0.5); color: var(--ink);
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--hover) ease, border-color var(--hover) ease, transform 160ms var(--ease-out);
+  }
+  .sc-arrow:active { transform: scale(0.94); }
+  @media (hover: hover) and (pointer: fine) {
+    .sc-arrow:hover { background: #fff; border-color: var(--ink); }
+  }
+
+  /* Stage -------------------------------------------------------------- */
+  .sc-stage {
+    position: relative;
+    container-type: inline-size;
+    padding-top: 5cqi;
+    padding-bottom: 9cqi;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .sc-words {
+    position: absolute;
+    inset: 0 0 auto;
+    display: grid;
+    justify-items: center;
+    pointer-events: none;
+  }
+  .sc-word {
+    grid-area: 1 / 1;
+    font: 700 19cqi/0.9 var(--display);
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .sc-float { position: relative; z-index: 1; }
+  .sc-shoes { position: relative; aspect-ratio: 2 / 1; margin-inline: 3%; }
+  .sc-shoe {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: auto;
+    -webkit-user-drag: none;
+  }
+
+  .sc-shadow-wrap {
+    position: absolute;
+    left: 14%;
+    right: 14%;
+    bottom: 1cqi;
+    height: 7cqi;
+  }
+  .sc-shadow {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(24, 24, 27, 0.32), rgba(24, 24, 27, 0.12) 55%, rgba(24, 24, 27, 0));
+  }
+
+  /* Shoe and word states: wait (parked above) → in → out (falls away) */
+  .sc-shoe[data-state='wait'], .sc-word[data-state='wait'] { opacity: 0; visibility: hidden; }
+  .sc-shoe[data-state='out'], .sc-word[data-state='out'] { opacity: 0; }
+  .sc-shoe[data-state='in'], .sc-word[data-state='in'] { opacity: 1; transition: opacity 240ms ease-out; }
+  .sc-shoe[data-state='out'], .sc-word[data-state='out'] { transition: opacity 200ms ease-in; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sc-float { animation: sc-bob 4.4s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate; }
+    .sc-shadow { animation: sc-breathe 4.4s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate; }
+
+    .sc-shoe[data-state='wait'] { transform: translate3d(0, -150%, 0) rotate(-7deg); }
+    .sc-shoe[data-state='in'] {
+      transform: none;
+      transition: transform 900ms var(--sc-land) 130ms, opacity 260ms ease-out 130ms;
+    }
+    .sc-shoe[data-state='out'] {
+      transform: translate3d(0, 55%, 0) rotate(3deg) scale(0.94);
+      transition: transform 380ms cubic-bezier(0.55, 0, 1, 0.45), opacity 260ms ease-in 90ms;
+    }
+
+    .sc-word[data-state='wait'] { transform: translate3d(0, -35%, 0); }
+    .sc-word[data-state='in'] {
+      transform: none;
+      transition: transform 800ms var(--ease-out) 60ms, opacity 500ms ease-out 60ms;
+    }
+    .sc-word[data-state='out'] {
+      transform: translate3d(0, 25%, 0);
+      transition: transform 340ms ease-in, opacity 260ms ease-in;
+    }
+  }
+
+  @keyframes sc-bob {
+    from { transform: translate3d(0, 0, 0) rotate(0deg); }
+    to { transform: translate3d(0, -4cqi, 0) rotate(-1.2deg); }
+  }
+  @keyframes sc-breathe {
+    from { transform: scale(1); opacity: 1; }
+    to { transform: scale(0.82); opacity: 0.6; }
+  }
+
+  /* Right column ------------------------------------------------------- */
+  .sc-buy { display: grid; gap: 30px; }
+  .sc-block { display: grid; gap: 14px; }
+  .sc-label { padding: 0; font: 500 15px/1 var(--ui); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+  .sc-unit { margin-left: 4px; font-size: 11px; color: var(--muted); letter-spacing: 0.1em; }
+  legend.sc-label { margin-bottom: 14px; }
+
+  .sc-sizes { display: grid; grid-template-columns: repeat(6, minmax(0, 44px)); justify-content: space-between; gap: 6px; }
+  .sc-size { position: relative; }
+  .sc-size input, .sc-model input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+  .sc-size span {
+    display: grid; place-items: center; width: 100%; aspect-ratio: 1;
+    border: 1px solid var(--ink); border-radius: 50%;
+    font: 500 14px/1 var(--ui); font-variant-numeric: tabular-nums; color: var(--ink);
+    transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 160ms var(--ease-out);
+  }
+  .sc-size input:checked + span { background: var(--ink); color: #fff; }
+  .sc-size input:active:not(:disabled) + span { transform: scale(0.92); }
+  .sc-size input:disabled { cursor: not-allowed; }
+  .sc-size input:disabled + span {
+    border-color: var(--line-strong); color: var(--placeholder);
+    background: linear-gradient(to top right, transparent calc(50% - 0.5px), var(--line-strong) 50%, transparent calc(50% + 0.5px));
+  }
+  .sc-size input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 3px; }
+  @media (hover: hover) and (pointer: fine) {
+    .sc-size input:not(:disabled):not(:checked):hover + span { background: rgba(255, 255, 255, 0.7); }
+  }
+
+  .sc-stock { position: relative; padding-left: 14px; font: 400 12px/1.4 var(--ui); color: var(--muted); }
+  .sc-stock::before { content: ''; position: absolute; left: 0; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: #16a34a; }
+  .sc-stock[data-low]::before { background: var(--accent); }
+
+  .sc-price-row { grid-auto-flow: column; justify-content: space-between; align-items: center; }
+  .sc-price { font: 700 18px/1 var(--ui); font-variant-numeric: tabular-nums; color: var(--ink); }
+
+  .sc-models { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .sc-model {
+    position: relative; display: grid; place-items: center; aspect-ratio: 1;
+    border-radius: 10px; background: rgba(255, 255, 255, 0.55);
+    box-shadow: inset 0 0 0 1px rgba(24, 24, 27, 0.08);
+    transition: background-color 200ms ease, box-shadow 200ms ease;
+  }
+  .sc-model:has(input:checked) { background: #fff; box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .sc-model:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .sc-thumb { width: 84%; height: auto; pointer-events: none; transition: transform 300ms var(--ease-out); }
+  .sc-model:active .sc-thumb { transform: scale(0.94); }
+  @media (hover: hover) and (pointer: fine) {
+    .sc-model:hover { background: rgba(255, 255, 255, 0.85); }
+    .sc-model:hover .sc-thumb { transform: translateY(-2px) rotate(-3deg); }
+  }
+
+  .sc-actions { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+  .sc-cart { flex: 1; }
+  .sc-wish {
+    position: relative; display: grid; place-items: center; width: 52px; height: 52px; padding: 0;
+    border: 1px solid var(--line-strong); background: rgba(255, 255, 255, 0.5); color: var(--ink);
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--hover) ease, border-color var(--hover) ease, transform 160ms var(--ease-out);
+  }
+  .sc-wish:active { transform: scale(0.94); }
+  .sc-wish :global(.icon) { width: 20px; height: 20px; grid-area: 1 / 1; transition: opacity 180ms ease, transform 300ms var(--ease-out); }
+  .sc-wish :global(.sc-heart-fill) { opacity: 0; transform: scale(0.6); color: var(--accent); }
+  .sc-wish[aria-pressed='true'] :global(.sc-heart) { opacity: 0; }
+  .sc-wish[aria-pressed='true'] :global(.sc-heart-fill) { opacity: 1; transform: none; }
+  @media (hover: hover) and (pointer: fine) {
+    .sc-wish:hover { background: #fff; border-color: var(--ink); }
+  }
+  .sc-custom { justify-self: start; margin-top: -10px; font: 600 13px/1.4 var(--ui); color: var(--ink); }
+  .sc-status { min-height: 1.4em; margin-top: -16px; font: 500 13px/1.4 var(--ui); color: var(--ink-2); }
+
+  /* Tablet and phone ---------------------------------------------------- */
+  @media (max-width: 960px) {
+    .sc-grid { grid-template-columns: 1fr; gap: 8px; }
+    .sc-info { display: contents; }
+    .sc-eyebrow { order: 1; }
+    .sc-title { order: 2; margin-top: 10px; }
+    .sc-stage { order: 3; margin: 12px auto 0; width: 100%; max-width: 620px; }
+    .sc-nav { order: 4; justify-content: center; margin-top: 0; }
+    .sc-desc { order: 5; margin-top: 28px; max-width: 52ch; }
+    .sc-buy { order: 6; margin-top: 32px; }
+    .sc-models { grid-template-columns: repeat(8, minmax(64px, 1fr)); overflow-x: auto; padding: 4px; margin: -4px; scrollbar-width: none; }
+    .sc-models::-webkit-scrollbar { display: none; }
+  }
+  @media (max-width: 520px) {
+    .sc-models { grid-template-columns: repeat(8, 68px); }
+  }
+</style>
+
+<script>
+  type Model = {
+    id: string;
+    colorway: string;
+    word: string;
+    category: string;
+    price: number;
+    desc: string;
+    stock: string;
+    soldOut: number[];
+    bg: string;
+    ink: string;
+  };
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('[data-showcase]').forEach((root) => {
+    const models: Model[] = JSON.parse(root.dataset.models || '[]');
+    if (!models.length) return;
+
+    const form = root.querySelector<HTMLFormElement>('.sc-buy')!;
+    const stage = root.querySelector<HTMLElement>('[data-stage]')!;
+    const shoes = [...root.querySelectorAll<HTMLImageElement>('.sc-shoe')];
+    const words = [...root.querySelectorAll<HTMLElement>('.sc-word')];
+    const shadow = root.querySelector<HTMLElement>('.sc-shadow-wrap')!;
+    const modelInputs = [...root.querySelectorAll<HTMLInputElement>('input[name="sc-model"]')];
+    const sizeInputs = [...root.querySelectorAll<HTMLInputElement>('input[name="sc-size"]')];
+    const wish = root.querySelector<HTMLButtonElement>('[data-wish]')!;
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const field = (name: string) => root.querySelector<HTMLElement>(`[data-field="${name}"]`)!;
+
+    const saved = new Set<string>();
+    const parkTimers = new WeakMap<HTMLElement, number>();
+    let current = 0;
+
+    // Text fades out, swaps, and rises back in. Rapid changes always land on the latest text.
+    const pending = new WeakMap<HTMLElement, string>();
+    function swapText(el: HTMLElement, text: string) {
+      if (el.textContent === text && !pending.has(el)) return;
+      if (reduce) { el.textContent = text; return; }
+      const wasPending = pending.has(el);
+      pending.set(el, text);
+      if (wasPending) return;
+      el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-6px)' }], {
+        duration: 140, easing: 'ease-in', fill: 'forwards',
+      }).finished.then(() => {
+        el.textContent = pending.get(el)!;
+        pending.delete(el);
+        el.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], {
+          duration: 340, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'forwards',
+        });
+      });
+    }
+
+    // Park an element above the stage instantly, then let it fall in
+    function enter(el: HTMLElement) {
+      clearTimeout(parkTimers.get(el));
+      el.dataset.state = 'wait';
+      void el.offsetWidth; // commit the parked position before transitioning
+      el.dataset.state = 'in';
+    }
+    function leave(el: HTMLElement) {
+      el.dataset.state = 'out';
+      parkTimers.set(el, window.setTimeout(() => {
+        if (el.dataset.state === 'out') el.dataset.state = 'wait';
+      }, 500));
+    }
+
+    function show(index: number) {
+      const n = models.length;
+      const next = ((index % n) + n) % n;
+      if (next === current) return;
+      const m = models[next];
+
+      leave(shoes[current]);
+      leave(words[current]);
+      shoes[current].alt = '';
+      enter(shoes[next]);
+      enter(words[next]);
+      shoes[next].alt = `RE:BUILD 01 ${m.colorway}, side view`;
+
+      if (!reduce) {
+        // Shadow fades as the old shoe drops away, then spreads as the new one lands
+        shadow.animate(
+          [
+            { transform: 'scaleX(1)', opacity: 1 },
+            { transform: 'scaleX(0.4)', opacity: 0.1, offset: 0.32 },
+            { transform: 'scaleX(1.06)', opacity: 1, offset: 0.78 },
+            { transform: 'scaleX(1)', opacity: 1 },
+          ],
+          { duration: 1100, easing: 'ease-in-out' },
+        );
+      }
+
+      root.style.setProperty('--bg', m.bg);
+      swapText(field('category'), m.category);
+      swapText(field('colorway'), m.colorway);
+      swapText(field('desc'), m.desc);
+      swapText(field('price'), `€ ${m.price}`);
+      swapText(field('stock'), m.stock);
+      swapText(field('index'), String(next + 1).padStart(2, '0'));
+      field('stock').toggleAttribute('data-low', m.stock.startsWith('Low'));
+
+      // Sizes: sold-out sizes lock, and a chosen size that sold out is cleared
+      sizeInputs.forEach((input) => {
+        const out = m.soldOut.includes(Number(input.value));
+        input.disabled = out;
+        if (out && input.checked) input.checked = false;
+      });
+
+      wish.setAttribute('aria-pressed', String(saved.has(m.id)));
+      wish.setAttribute('aria-label', `Save ${m.colorway} to wishlist`);
+      status.textContent = '';
+
+      modelInputs[next].checked = true;
+      current = next;
+    }
+
+    field('stock').toggleAttribute('data-low', models[0].stock.startsWith('Low'));
+
+    modelInputs.forEach((input) => input.addEventListener('change', () => show(Number(input.value))));
+    root.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((btn) => {
+      btn.addEventListener('click', () => show(current + Number(btn.dataset.step)));
+    });
+
+    // Swipe the stage sideways to step through models
+    let startX = 0, startY = 0, tracking = false;
+    stage.addEventListener('pointerdown', (e) => { tracking = true; startX = e.clientX; startY = e.clientY; });
+    stage.addEventListener('pointerup', (e) => {
+      if (!tracking) return;
+      tracking = false;
+      const dx = e.clientX - startX, dy = e.clientY - startY;
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) show(current + (dx < 0 ? 1 : -1));
+    });
+    stage.addEventListener('pointercancel', () => { tracking = false; });
+
+    wish.addEventListener('click', () => {
+      const id = models[current].id;
+      saved.has(id) ? saved.delete(id) : saved.add(id);
+      wish.setAttribute('aria-pressed', String(saved.has(id)));
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const size = sizeInputs.find((i) => i.checked);
+      if (!size) {
+        status.textContent = 'Pick a size first.';
+        sizeInputs.find((i) => !i.disabled)?.focus();
+        return;
+      }
+      status.textContent = `Added ${models[current].colorway}, EU ${size.value}, to your cart.`;
+    });
+  });
+</script>

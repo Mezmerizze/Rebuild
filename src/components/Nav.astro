@@ -1,0 +1,16 @@
+---
+import Logo from './ui/Logo.astro';
+import Button from './ui/Button.astro';
+---
+
+<header class="nav" data-nav>
+  <nav class="wrap" aria-label="Primary">
+    <a href="#top" class="brand" aria-label="RE:BUILD home"><Logo id="logo-nav" class="logo-nav" /></a>
+    <div class="nav-links">
+      <a class="u-link" href="#system">The system</a>
+      <a class="u-link" href="#refresh">Refresh</a>
+      <a class="u-link" href="#loop">Loop</a>
+      <Button href="#builder" label="Build your pair" size="sm" />
+    </div>
+  </nav>
+</header>

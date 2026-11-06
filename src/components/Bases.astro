@@ -1,0 +1,39 @@
+---
+import { Image } from 'astro:assets';
+import Split from './ui/Split.astro';
+import Icon from './ui/Icon.astro';
+import cityImg from '../assets/base-city.webp';
+import trailImg from '../assets/base-trail.webp';
+import studioImg from '../assets/base-studio.webp';
+
+const bases = [
+  { pick: 'street', name: 'Street', img: cityImg, alt: 'The Street base on concrete urban terrain' },
+  { pick: 'all-terrain', name: 'All-Terrain', img: trailImg, alt: 'The All-Terrain base worn on rugged coastal rocks' },
+  { pick: 'court', name: 'Court', img: studioImg, alt: 'The Court base on flat training surface' },
+];
+---
+
+<section id="bases" class="section" aria-label="The bases">
+  <div class="wrap">
+    <Split class="display h2" text="One shoe. Three grounds." />
+    <div class="tiles">
+      {bases.map((b, i) => (
+        <a class="tile" href="#builder" data-pick={b.pick} aria-label={`Choose the ${b.name} base`} data-reveal style={`--d:${i * 90}ms`}>
+          <span class="tile-img">
+            <Image
+              src={b.img}
+              alt={b.alt}
+              widths={[600, 900, 1200, 1600]}
+              sizes={i === 0 ? "(max-width: 860px) 100vw, 55vw" : "(max-width: 860px) 100vw, 42vw"}
+              loading="lazy"
+            />
+          </span>
+          <span class="tile-cap">
+            <span class="tile-name">{b.name}</span>
+            <span class="tile-go"><Icon name="arrow-right" /><Icon name="arrow-right" /></span>
+          </span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>

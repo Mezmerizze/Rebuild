@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="100%" height="100%" viewBox="0 0 1044 280" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:affinity="https://www.affinity.studio/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-miterlimit:10;">
+    <g transform="matrix(1,0,0,1,0,-335)">
+        <g id="Artboard1" transform="matrix(1,0,0,1,0,335)">
+            <rect x="0" y="0" width="1044" height="280" style="fill:none;"/>
+            <g transform="matrix(2,0,0,2,40,40)">
+                <clipPath id="_clip1">
+                    <rect x="-20" y="-7.5" width="522" height="100"/>
+                </clipPath>
+                <g clip-path="url(#_clip1)">
+                    <g>
+                        <g transform="matrix(0.922764,0,0,0.922764,7.575203,0)">
+                            <g transform="matrix(1,0,0,1,-14.5,0)">
+                                <path d="M9,100L9,9L47,9L59,21L59,38L47,50L9,50" style="fill:none;fill-rule:nonzero;stroke:black;stroke-width:18px;"/>
+                            </g>
+                            <g transform="matrix(1,0,0,1,-14.5,1.625551)">
+                                <path d="M34,51L62,104" style="fill:none;fill-rule:nonzero;stroke:black;stroke-width:18px;"/>
+                            </g>
+                            <g transform="matrix(1,0,0,1,-14.5,0)">
+                                <path d="M139,9L89,9L89,91L139,91" style="fill:none;fill-rule:nonzero;stroke:black;stroke-width:18px;"/>
+                            </g>
+                            <g transform="matrix(1,0,0,1,-14.5,0)">
+                                <path d="M89,50L133,50" style="fill:none;fill-rule:nonzero;stroke:black;stroke-width:18px;"/>
+                            </g>
+                        </g>
+                        <g transform="matrix(0.922764,0,0,0.922764,30.075203,0)">
+                            <g transform="matrix(1,0,0,1,13.5,0)">
+                                <path d="M160,0L160,91L200,91L214,77L214,64L200,50L160,50" style="fill:none;fill-rule:nonzero;stroke:black;stroke-width:18px;"/>
+                            </g>
+                            <g transform="matrix(1,0,0,1,13.5,0)">
+                                <path d="M151,9L196,9L208,21L208,38L196,50L160,50" style="fill:none;fill-rule:nonzero;stroke:black;stroke-width:18px;"/>
+                            </g>
+                            <g transform="matrix(1,0,0,1,13.5,0)">
+                                <path d="M244,0L244,77L258,91L282,91L296,77L296,0" style="fill:none;fill-rule:nonzero;stroke:black;stroke-width:18px;"/>
+                            </g>
+                            <g transform="matrix(1,0,0,1,13.5,0)">
+                                <path d="M326,0L326,100" style="fill:none;fill-rule:nonzero;stroke:black;stroke-width:18px;"/>
+                            </g>
+                            <g transform="matrix(1,0,0,1,13.5,0)">
+                                <path d="M356,0L356,91L400,91" style="fill:none;fill-rule:nonzero;stroke:black;stroke-width:18px;"/>
+                            </g>
+                            <g transform="matrix(1,0,0,1,13.5,0)">
+                                <path d="M421,0L421,91L459,91L473,77L473,23L459,9L412,9" style="fill:none;fill-rule:nonzero;stroke:black;stroke-width:18px;"/>
+                            </g>
+                        </g>
+                        <g transform="matrix(0.423913,0,0,0.423913,9.195652,-13.217391)">
+                            <circle cx="341" cy="99" r="23"/>
+                        </g>
+                        <g transform="matrix(0.423913,0,0,0.423913,9.195652,23.282609)">
+                            <circle cx="341" cy="99" r="23"/>
+                        </g>
+                    </g>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>

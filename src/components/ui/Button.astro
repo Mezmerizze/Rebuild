@@ -1,0 +1,26 @@
+---
+// Pill button whose label rolls up on hover. `magnetic` lets it lean toward the pointer (mouse only).
+interface Props {
+  label: string;
+  href?: string;
+  type?: 'button' | 'submit';
+  variant?: 'primary' | 'ghost' | 'ink';
+  size?: 'sm' | 'md';
+  block?: boolean;
+  magnetic?: boolean;
+  id?: string;
+  class?: string;
+}
+const { label, href, type = 'button', variant = 'primary', size = 'md', block = false, magnetic = false, id, class: className } = Astro.props;
+const classes = ['btn', `btn-${variant}`, { 'btn-sm': size === 'sm', 'btn-block': block }, className];
+---
+
+{href ? (
+  <a href={href} id={id} class:list={classes} data-magnetic={magnetic ? '' : undefined}>
+    <span class="btn-label" data-text={label}><span>{label}</span></span>
+  </a>
+) : (
+  <button type={type} id={id} class:list={classes} data-magnetic={magnetic ? '' : undefined}>
+    <span class="btn-label" data-text={label}><span>{label}</span></span>
+  </button>
+)}

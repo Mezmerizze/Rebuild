@@ -1,0 +1,36 @@
+---
+// Splits a heading into masked words at build time so it can rise in without a flash of unstyled text.
+// Markup: "|" starts a new line, *phrase* becomes one highlighted unit.
+interface Props {
+  text: string;
+  as?: 'h1' | 'h2' | 'h3' | 'p';
+  class?: string;
+  reveal?: boolean;
+  [key: string]: unknown;
+}
+const { text, as: Tag = 'h2', class: className, reveal = true, ...rest } = Astro.props;
+
+type Unit = { word: string; hl: boolean; multi: boolean; i: number };
+let i = 0;
+const lines: Unit[][] = text.split('|').map((line) => {
+  const units: Unit[] = [];
+  for (const token of line.trim().match(/\*[^*]+\*|\S+/g) ?? []) {
+    const hl = token.startsWith('*');
+    const word = hl ? token.slice(1, -1) : token;
+    units.push({ word, hl, multi: hl && /\s/.test(word), i: i++ });
+  }
+  return units;
+});
+const multiline = lines.length > 1;
+---
+
+<Tag class={className} data-split={reveal ? '' : undefined} {...rest}>
+  {lines.map((units, li) => {
+    const words = units.map((u, ui) => (
+      <Fragment>
+        <span class="w"><span class:list={['wi', { hl: u.hl, 'hl-multi': u.multi }]} style={`--i:${u.i}; --line:${li}; --col:${ui}`}>{u.word}</span></span>{ui < units.length - 1 ? ' ' : ''}
+      </Fragment>
+    ));
+    return multiline ? <Fragment><span class="line" data-line={li} style={`--li:${li}`}>{words}</span>{li < lines.length - 1 ? ' ' : ''}</Fragment> : words;
+  })}
+</Tag>

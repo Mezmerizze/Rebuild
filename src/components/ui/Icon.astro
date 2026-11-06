@@ -1,0 +1,22 @@
+---
+// Phosphor Icons, regular weight
+interface Props {
+  name: 'arrow-right' | 'arrow-left' | 'check' | 'heart' | 'heart-fill' | 'package' | 'swap' | 'return';
+  class?: string;
+}
+
+const icons: Record<Props['name'], string> = {
+  'arrow-right': '<path fill="currentColor" d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/>',
+  'arrow-left': '<path fill="currentColor" d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/>',
+  check: '<path fill="currentColor" d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/>',
+  heart: '<path fill="currentColor" d="M223,57a58.07,58.07,0,0,0-81.92,0l-13.1,13.1-13.1-13.1A58,58,0,0,0,33,139.1L121.37,227.5a8,8,0,0,0,11.32,0L221,139.1A58.07,58.07,0,0,0,223,57Zm-11.31,70.77L128,211.45,44.33,127.77a42,42,0,0,1,59.4-59.4l18.75,18.76a8,8,0,0,0,11.32,0L152.27,68.37a42,42,0,0,1,59.4,59.4Z"/>',
+  'heart-fill': '<path fill="currentColor" d="M240,98c0,70-103.79,126.66-108.21,129a8,8,0,0,1-7.58,0C119.79,224.66,16,168,16,98A58.07,58.07,0,0,1,114.12,56.88L128,70.77l13.88-13.89A58.07,58.07,0,0,1,240,98Z"/>',
+  package: '<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"><line x1="128" y1="129.09" x2="128" y2="231.97"/><polyline points="32.7 76.92 128 129.08 223.3 76.92"/><path d="M219.84,182.84l-88,48.18a8,8,0,0,1-7.68,0l-88-48.18a8,8,0,0,1-4.16-7V80.18a8,8,0,0,1,4.16-7l88-48.18a8,8,0,0,1,7.68,0l88,48.18a8,8,0,0,1,4.16,7v95.64A8,8,0,0,1,219.84,182.84Z"/><polyline points="81.56 48.31 176 100 176 152"/></g>',
+  swap: '<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"><polyline points="176 144 208 176 176 208"/><line x1="48" y1="176" x2="208" y2="176"/><polyline points="80 112 48 80 80 48"/><line x1="208" y1="80" x2="48" y2="80"/></g>',
+  return: '<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"><polyline points="80 120 32 168 80 216"/><path d="M80,56h88a56,56,0,0,1,56,56h0a56,56,0,0,1-56,56H32"/></g>',
+};
+
+const { name, class: className } = Astro.props;
+---
+
+<svg class:list={['icon', className]} viewBox="0 0 256 256" aria-hidden="true" set:html={icons[name]} />

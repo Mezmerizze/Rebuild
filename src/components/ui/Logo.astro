@@ -1,0 +1,14 @@
+---
+import { logoSvg } from '../../data/art';
+
+interface Props { id: string; class?: string; label?: string }
+const { id, class: className, label } = Astro.props;
+
+// Number each stroke so the draw-in can stagger along the wordmark
+let n = 0;
+const svg = logoSvg(id)
+  .replace('<svg ', `<svg class="logo ${className ?? ''}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'} `)
+  .replace(/<path pathLength="1" /g, () => `<path pathLength="1" style="--i:${n++}" `);
+---
+
+<Fragment set:html={svg} />

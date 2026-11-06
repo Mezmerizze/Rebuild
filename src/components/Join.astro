@@ -1,0 +1,22 @@
+---
+import Split from './ui/Split.astro';
+import Button from './ui/Button.astro';
+---
+
+<section id="join" class="section band band-accent" aria-label="Join">
+  <div class="wrap join">
+    <Split class="display" text="Worn out?|*Re:build* it." />
+    <form id="rb-join" novalidate data-reveal>
+      <label for="rb-email" class="sr">Email address</label>
+      <input id="rb-email" name="email" type="email" autocomplete="email" required aria-describedby="rb-join-msg" placeholder="you@domain.com" />
+      <Button type="submit" label="Join the loop" variant="ink" magnetic />
+    </form>
+    <p id="rb-join-msg" class="join-msg" role="status" aria-live="polite"></p>
+    <p class="label">New parts and drops, plus [X]% off your first refresh</p>
+  </div>
+</section>
+
+<script>
+  import { initJoin } from '../scripts/join';
+  initJoin();
+</script>

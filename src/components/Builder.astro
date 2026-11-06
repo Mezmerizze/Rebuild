@@ -1,0 +1,186 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { groups } from '../data/builder';
+import Split from './ui/Split.astro';
+import Button from './ui/Button.astro';
+import Icon from './ui/Icon.astro';
+
+// Layer images: skin -> "Top N", core -> "Middle N", base -> "Bottom N". All share one frame so they stack.
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/builder/*.webp', { eager: true });
+const FILE_PREFIX = { skin: 'Top', core: 'Middle', base: 'Bottom' } as const;
+const layerImage = (group: keyof typeof FILE_PREFIX, n: number): ImageMetadata => {
+  const hit = files[`../assets/builder/${FILE_PREFIX[group]} ${n}.webp`];
+  if (!hit) throw new Error(`Builder image missing: ${FILE_PREFIX[group]} ${n}.webp`);
+  return hit.default;
+};
+// Stacking order, back to front
+const stackOrder = ['base', 'core', 'skin'] as const;
+const groupById = Object.fromEntries(groups.map((g) => [g.id, g]));
+const pairs = groups.reduce((n, g) => n * g.options.length, 1);
+
+const selected = Object.fromEntries(groups.map((g) => [g.id, g.options.find((o) => o.selected)!]));
+const money = (v: number) => new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(v);
+const sizes = Array.from({ length: 12 }, (_, i) => 36 + i);
+---
+
+<section id="builder" class="section">
+  <div class="wrap">
+    <div class="builder-head">
+      <Split class="display h2" text={`Three choices. ${pairs} pairs.`} />
+      <p class="lede" data-reveal>Skin, core, base. Cycle through each layer to build your character pair. Every combination locks to the same datum.</p>
+    </div>
+
+    <div class="builder">
+      <!-- LEFT: Character-Select Style Carousels -->
+      <div class="groups">
+        {groups.map((g) => (
+          <fieldset class="group-select" data-group-carousel={g.id}>
+            <div class="group-select-head">
+              <legend class="group-title">
+                <span class="step">{g.letter}</span>
+                {g.part}
+                <span class="muted">{g.axis}</span>
+              </legend>
+              <div class="carousel-dots" aria-hidden="true">
+                {g.options.map((_, i) => (
+                  <button
+                    type="button"
+                    class:list={['carousel-dot', { active: i === 0 }]}
+                    data-dot-group={g.id}
+                    data-dot-index={i}
+                    aria-label={`Go to ${g.part} option ${i + 1}`}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div class="carousel-arena">
+              <button
+                type="button"
+                class="carousel-btn prev"
+                data-nav-group={g.id}
+                data-dir="-1"
+                aria-label={`Previous ${g.part}`}
+              >
+                <Icon name="arrow-left" />
+              </button>
+
+              <div class="carousel-viewport" data-viewport-group={g.id}>
+                <div class="carousel-track" data-track-group={g.id}>
+                  {g.options.map((o, idx) => (
+                    <button
+                      type="button"
+                      class="c-item"
+                      data-group={g.id}
+                      data-id={o.id}
+                      data-code={o.code}
+                      data-name={o.name}
+                      data-price={o.price ?? ''}
+                      data-index={idx}
+                      data-state={idx === 0 ? 'center' : idx === 1 ? 'right' : idx === g.options.length - 1 ? 'left' : 'hidden'}
+                      aria-pressed={idx === 0 ? 'true' : 'false'}
+                      aria-label={`${g.part}: ${o.name}. ${o.desc}`}
+                    >
+                      <span class="c-item-img">
+                        <span class={`crop crop-${g.id}`}>
+                          <Image src={layerImage(g.id, o.layer)} alt="" widths={[480, 720]} sizes="240px" class="crop-img c-item-photo" />
+                        </span>
+                        </span>
+                      <span class="c-item-meta">
+                        <span class="c-item-head">
+                          <span class="c-item-name">{o.name}</span>
+                          <span class="c-item-code">{o.code}</span>
+                        </span>
+                        <span class="c-item-desc">{o.desc}</span>
+                        <span class="c-item-foot">
+                          <span class="c-item-price">{o.price === null ? '[€ PRICE]' : money(o.price)}</span>
+                        </span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                class="carousel-btn next"
+                data-nav-group={g.id}
+                data-dir="1"
+                aria-label={`Next ${g.part}`}
+              >
+                <Icon name="arrow-right" />
+              </button>
+            </div>
+          </fieldset>
+        ))}
+      </div>
+
+      <!-- RIGHT: Interactive Assembled Shoe Preview & Summary -->
+      <aside id="rb-summary" class="summary" aria-label="Your configuration">
+        <!-- Live Visual Shoe Preview -->
+        <div class="preview-card">
+          <div class="shoe-stage" role="img" aria-label={`Live preview: ${selected.skin.name} skin, ${selected.core.name} core, ${selected.base.name} base`} data-stage>
+            <div class="crop crop-stage">
+              {stackOrder.map((id) => (
+                <div class="pv-layer" data-layer={id}>
+                  {groupById[id].options.map((o, i) => (
+                    <Image
+                      src={layerImage(id, o.layer)}
+                      alt=""
+                      widths={[560, 840, 1120]}
+                      sizes="(max-width: 1099px) 92vw, 520px"
+                      loading={o.selected ? 'eager' : 'lazy'}
+                      class="crop-img pv-img"
+                      data-pv-id={o.id}
+                      data-state={o.selected ? 'in' : 'wait'}
+                      draggable="false"
+                    />
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-meta">
+          <div class="summary-code-row">
+            <span class="label">Configuration Code</span>
+            <span class="summary-code" id="rb-code" aria-live="polite">
+              RB-<span class="code-seg" data-seg="skin"><span>{selected.skin.code}</span></span>-<span class="code-seg" data-seg="core"><span>{selected.core.code}</span></span>-<span class="code-seg" data-seg="base"><span>{selected.base.code}</span></span>
+            </span>
+          </div>
+
+          <dl>
+            <div><dt>Skin</dt><dd data-name-for="skin">{selected.skin.name}</dd></div>
+            <div><dt>Core</dt><dd data-name-for="core">{selected.core.name}</dd></div>
+            <div><dt>Base</dt><dd data-name-for="base">{selected.base.name}</dd></div>
+            <div class="total"><dt>Total</dt><dd id="rb-total" data-placeholder="[€ RETAIL]">[€ RETAIL]</dd></div>
+          </dl>
+
+          <div class="field">
+            <label for="rb-size" class="label">Size (EU)</label>
+            <select id="rb-size" aria-describedby="rb-cart-msg">
+              <option value="">Select your size</option>
+              {sizes.map((s) => <option>{s}</option>)}
+            </select>
+          </div>
+
+          <Button id="rb-add" label="Add to cart" block />
+          <p id="rb-cart-msg" class="status" role="status" aria-live="polite"></p>
+          <p class="note">Ships assembled. Parts register to your account for one-click refresh.</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<div class="bar" id="rb-bar">
+  <span style="min-width:0"><span class="label">Your pair</span><span class="bar-code" id="rb-bar-code">RB-{selected.skin.code}-{selected.core.code}-{selected.base.code}</span></span>
+  <Button id="rb-bar-add" label="Add to cart" />
+</div>
+
+<script>
+  import { initBuilder } from '../scripts/builder';
+  initBuilder();
+</script>

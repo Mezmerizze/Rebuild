@@ -1,0 +1,37 @@
+---
+import { Image } from 'astro:assets';
+import terrainImg from '../assets/fdbfg.webp';
+import Split from './ui/Split.astro';
+import Button from './ui/Button.astro';
+---
+
+<section id="terrain" class="terrain-cta" aria-label="Field tested performance">
+  <div class="terrain-bg" data-parallax="0.08">
+    <Image
+      src={terrainImg}
+      alt="Athlete standing on a stone in an urban park wearing RE:BUILD modular sneakers"
+      widths={[960, 1440, 1920, 2560, 3168]}
+      sizes="100vw"
+      loading="lazy"
+    />
+  </div>
+  <div class="terrain-overlay" aria-hidden="true"></div>
+  <div class="wrap terrain-wrap">
+    <div class="terrain-content">
+      <Split
+        as="h2"
+        class="display terrain-title"
+        text="Any terrain.|*One modular soul.*"
+      />
+
+      <p class="terrain-lede" data-reveal style="--d:90ms">
+        From rain-slicked city asphalt to rugged mountain granite. The RE:BUILD locking datum lets you adapt to any ground in 30 seconds—keeping your custom fit, swapping only the wear.
+      </p>
+
+      <div class="terrain-actions" data-reveal style="--d:160ms">
+        <Button href="#builder" label="Build your pair" magnetic />
+        <Button href="#system" label="See how it locks" variant="ghost" />
+      </div>
+    </div>
+  </div>
+</section>

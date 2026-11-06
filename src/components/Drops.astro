@@ -1,0 +1,102 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './ui/Icon.astro';
+
+// Upcoming releases. The live models are in Showcase.astro.
+import dropCarbonProto from '../assets/drop-carbon-proto.jpg';
+import dropAeroApex from '../assets/drop-aero-apex.jpg';
+import dropDuneChassis from '../assets/drop-dune-chassis.jpg';
+import dropSageKinetic from '../assets/drop-sage-kinetic.jpg';
+
+const comingSoon = [
+  {
+    id: 'carbon-proto',
+    name: 'RE:BUILD 02 — CARBON PROTO',
+    category: 'Drop Nov 18 — 10:00 CET',
+    price: '€ 185',
+    img: dropCarbonProto,
+    alt: 'RE:BUILD 02 Carbon Proto technical runner with decoupled plate',
+    target: '#join',
+  },
+  {
+    id: 'aero-apex',
+    name: 'RE:BUILD 03 — AERO APEX / COURT',
+    category: 'Drop Nov 24 — 10:00 CET',
+    price: '€ 165',
+    img: dropAeroApex,
+    alt: 'RE:BUILD 03 Aero Apex architectural court runner with exoskeleton cage',
+    target: '#join',
+  },
+  {
+    id: 'dune-chassis',
+    name: 'RE:BUILD 04 — DUNE CHASSIS / TERRAIN',
+    category: 'Drop Dec 02 — 10:00 CET',
+    price: '€ 175',
+    img: dropDuneChassis,
+    alt: 'RE:BUILD 04 Dune Chassis tactical hybrid trail runner',
+    target: '#join',
+  },
+  {
+    id: 'sage-kinetic',
+    name: 'RE:BUILD 05 — SAGE KINETIC / BIO-TRAIL',
+    category: 'Drop Dec 15 — 10:00 CET',
+    price: '€ 170',
+    img: dropSageKinetic,
+    alt: 'RE:BUILD 05 Sage Kinetic parametric 3D-lattice runner',
+    target: '#join',
+  },
+];
+---
+
+<section id="drops" class="section drops-section" aria-label="Coming soon">
+  <div class="wrap">
+    <div class="drops-header" data-reveal>
+      <h2 class="drops-heading">Coming soon</h2>
+      <a href="#join" class="drops-view-all"><span>Get notified</span></a>
+    </div>
+
+    <div class="drops-track" role="list">
+      {comingSoon.map((item, i) => (
+        <article class="drop-card" role="listitem" style={`--d:${i * 40}ms`} data-reveal>
+          <div class="drop-media">
+            <button
+              type="button"
+              class="drop-wishlist-btn"
+              aria-label={`Save ${item.name} to wishlist`}
+              aria-pressed="false"
+              data-wishlist
+            >
+              <Icon name="heart" class="icon-heart-outline" />
+              <Icon name="heart-fill" class="icon-heart-fill" />
+            </button>
+            <a href={item.target} class="drop-img-link" aria-label={`Get notified about ${item.name}`}>
+              <Image
+                src={item.img}
+                alt={item.alt}
+                widths={[400, 600, 900]}
+                sizes="(max-width: 520px) 78vw, 280px"
+                loading="lazy"
+                class="drop-img"
+              />
+            </a>
+          </div>
+          <div class="drop-info">
+            <div class="drop-price">{item.price}</div>
+            <h3 class="drop-title"><a href={item.target}>{item.name}</a></h3>
+            <p class="drop-category">{item.category}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.drop-wishlist-btn').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      btn.setAttribute('aria-pressed', String(btn.classList.toggle('is-saved')));
+    });
+  });
+</script>

@@ -1,0 +1,24 @@
+---
+import { Image } from 'astro:assets';
+import photo from '../assets/refresh.jpg';
+import Split from './ui/Split.astro';
+---
+
+<section id="refresh" class="section band">
+  <div class="wrap">
+    <Split class="display" style="font-size:clamp(40px,6.4vw,100px);line-height:1.04" text="Never retire|the entire shoe." />
+    <div class="refresh-photo" data-reveal="mask">
+      <Image src={photo} alt="A commuter in RE:BUILD shoes walking along a subway platform" format="webp" widths={[828, 1280, 1920, 2576]} sizes="(max-width: 1312px) 100vw, 1216px" data-parallax="0.06" />
+    </div>
+    <div class="costs">
+      <div class="cost" data-reveal>
+        <span class="num">~<span data-count="35">35</span><small>%</small></span>
+        <span class="cost-text"><span class="label">Re-sole, Base only</span><span>of retail price</span></span>
+      </div>
+      <div class="cost" data-reveal style="--d:120ms">
+        <span class="num">~<span data-count="25">25</span><small>%</small></span>
+        <span class="cost-text"><span class="label">Refresh, Core only</span><span>of retail price</span></span>
+      </div>
+    </div>
+  </div>
+</section>
