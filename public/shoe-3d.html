@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>RE:BUILD | 3D Lab</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #18181b; --ink-2: #3f3f46; --muted: #52525b; --line: rgba(24, 24, 27, 0.12);
+    --accent: #fb8219; --panel: rgba(255, 255, 255, 0.62);
+    --display: 'Chakra Petch', sans-serif; --ui: 'Inter', system-ui, sans-serif;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --bg: #eceff2; --word: #d5dce3;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; font-family: var(--ui); color: var(--ink); background: var(--bg); transition: background-color 700ms var(--ease-out); -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  h1, h2, p, dl, dd, ul { margin: 0; padding: 0; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  .lab {
+    display: grid; height: 100dvh; min-height: 640px;
+    grid-template: "side cards cards" auto "side stage info" minmax(0, 1fr) / 216px minmax(0, 1fr) 340px;
+  }
+
+  /* Side menu ---------------------------------------------------------- */
+  .side { grid-area: side; display: flex; flex-direction: column; gap: 34px; padding: 26px 20px; border-right: 1px solid var(--line); background: var(--panel); }
+  .brand { font: 700 22px/1 var(--display); letter-spacing: 0.02em; text-decoration: none; color: var(--ink); }
+  .brand i { font-style: normal; color: var(--accent); }
+  .brand small { display: block; margin-top: 8px; font: 600 11px/1 var(--ui); letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+  .menu-title { margin-bottom: 10px; font: 600 11px/1 var(--ui); letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+  .menu { display: grid; gap: 2px; list-style: none; }
+  .menu button {
+    display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 10px 12px;
+    border: 0; background: none; text-align: left; font: 500 14px/1.2 var(--ui); color: var(--ink-2);
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+  .menu button span { font: 600 11px/1 var(--ui); color: var(--muted); font-variant-numeric: tabular-nums; }
+  .menu button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .menu button[aria-pressed="true"] span { color: rgba(255, 255, 255, 0.7); }
+  @media (hover: hover) { .menu button:not([aria-pressed="true"]):hover { background: rgba(24, 24, 27, 0.06); } }
+  .side-note { margin-top: auto; font: 400 12px/1.5 var(--ui); color: var(--muted); }
+
+  /* Cards row ---------------------------------------------------------- */
+  .cards { grid-area: cards; display: flex; gap: 10px; padding: 16px 20px; overflow-x: auto; border-bottom: 1px solid var(--line); scrollbar-width: none; }
+  .cards::-webkit-scrollbar { display: none; }
+  .card {
+    flex: 0 0 148px; display: grid; gap: 4px; padding: 8px 10px 10px; border: 0; text-align: left;
+    background: rgba(255, 255, 255, 0.55); box-shadow: inset 0 0 0 1px var(--line);
+    transition: background-color 180ms ease, box-shadow 180ms ease, transform 160ms var(--ease-out);
+  }
+  .card[hidden] { display: none; }
+  .card canvas { width: 100%; aspect-ratio: 5 / 3; display: block; }
+  .card b { font: 600 12.5px/1.2 var(--ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card em { font: 500 12px/1 var(--ui); font-style: normal; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .card[aria-pressed="true"] { background: #fff; box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .card:active { transform: scale(0.97); }
+  @media (hover: hover) { .card:not([aria-pressed="true"]):hover { background: rgba(255, 255, 255, 0.85); } }
+
+  /* Stage -------------------------------------------------------------- */
+  .stage { grid-area: stage; position: relative; overflow: hidden; min-height: 0; }
+  .stage::before { content: ""; position: absolute; inset: 0; background: radial-gradient(55% 55% at 50% 55%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 70%); pointer-events: none; }
+  .word {
+    position: absolute; left: 0; right: 0; top: 7%; text-align: center; pointer-events: none; user-select: none;
+    font: 700 clamp(56px, 10.5vw, 168px)/0.9 var(--display); text-transform: uppercase; letter-spacing: -0.01em; white-space: nowrap;
+    color: var(--word); transition: color 700ms var(--ease-out), opacity 300ms ease, transform 600ms var(--ease-out);
+  }
+  .word.is-out { opacity: 0; transform: translateY(-18%); transition-duration: 0s; }
+  #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; outline-offset: -4px; }
+  #gl:active { cursor: grabbing; }
+  .hud { position: absolute; left: 24px; right: 24px; bottom: 20px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; font: 600 12px/1 var(--ui); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .hud b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .loading { position: absolute; inset: 0; display: grid; place-items: center; font: 600 12px/1 var(--ui); letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); pointer-events: none; transition: opacity 300ms ease; }
+  .loading.is-done { opacity: 0; }
+
+  /* Info panel --------------------------------------------------------- */
+  .info { grid-area: info; display: flex; flex-direction: column; gap: 15px; padding: 22px 26px; border-left: 1px solid var(--line); background: var(--panel); overflow-y: auto; }
+  .eyebrow { font: 500 14px/1.4 var(--ui); color: var(--muted); }
+  .info h1 { margin-top: 6px; font: 700 26px/1.12 var(--ui); letter-spacing: -0.01em; }
+  .info h1 span { display: block; }
+  .desc { font: 400 14px/1.6 var(--ui); color: var(--muted); }
+  .specs { display: grid; border-top: 1px solid var(--line); }
+  .specs div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .specs dt { font: 600 11px/1.3 var(--ui); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .specs dd { font: 600 13px/1.3 var(--ui); text-align: right; }
+  .label { font: 600 11px/1 var(--ui); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .chips { display: flex; gap: 8px; margin-top: 10px; }
+  .chips i { width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(24, 24, 27, 0.18); }
+  .sizes { display: grid; grid-template-columns: repeat(6, minmax(0, 44px)); justify-content: space-between; gap: 6px; margin-top: 10px; }
+  .sizes label { position: relative; }
+  .sizes input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+  .sizes span { display: grid; place-items: center; aspect-ratio: 1; border: 1px solid var(--ink); border-radius: 50%; font: 500 13px/1 var(--ui); transition: background-color 160ms ease, color 160ms ease; }
+  .sizes input:checked + span { background: var(--ink); color: #fff; }
+  .sizes input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .buy { margin-top: auto; display: grid; gap: 10px; }
+  .price-row { display: flex; justify-content: space-between; align-items: baseline; }
+  .price { font: 700 26px/1 var(--display); }
+  .cta { height: 50px; border: 0; background: var(--ink); color: #fff; font: 700 13px/1 var(--ui); letter-spacing: 0.12em; text-transform: uppercase; transition: background-color 200ms ease, transform 160ms var(--ease-out); }
+  .cta:active { transform: scale(0.97); }
+  @media (hover: hover) { .cta:hover { background: #27272a; } }
+  .swap { transition: opacity 160ms ease, transform 300ms var(--ease-out); }
+  .is-swapping .swap { opacity: 0; transform: translateY(6px); transition-duration: 120ms; }
+
+  /* Tablet and phone ---------------------------------------------------- */
+  @media (max-width: 1000px) {
+    .lab { height: auto; min-height: 0; grid-template: "side" auto "cards" auto "stage" 58vh "info" auto / minmax(0, 1fr); }
+    .side { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 14px 16px; border-right: 0; border-bottom: 1px solid var(--line); }
+    .side nav { min-width: 0; }
+    .menu-title, .side-note { display: none; }
+    .menu { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+    .menu button { white-space: nowrap; gap: 8px; padding: 12px; }
+    .cards { padding: 12px 16px; }
+    .stage { min-height: 380px; }
+    .info { border-left: 0; border-top: 1px solid var(--line); padding: 24px 16px 40px; }
+    .hud span { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    body, .word, .swap, .card, .cta { transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+<main class="lab">
+  <aside class="side">
+    <a class="brand" href="/">RE<i>:</i>BUILD<small>3D Lab</small></a>
+    <nav aria-label="Collection">
+      <p class="menu-title">Collection</p>
+      <ul class="menu" id="menu-filter"></ul>
+    </nav>
+    <nav aria-label="Camera view">
+      <p class="menu-title">View</p>
+      <ul class="menu" id="menu-view"></ul>
+    </nav>
+    <p class="side-note">Every shoe here is drawn from code: lofted shapes and painted panels. No image or model files.</p>
+  </aside>
+
+  <div class="cards" id="cards" aria-label="Models"></div>
+
+  <section class="stage" aria-label="3D preview">
+    <div class="word" id="word" aria-hidden="true"></div>
+    <canvas id="gl" tabindex="0" role="img" aria-label="3D shoe preview. Drag to rotate, scroll to zoom."></canvas>
+    <div class="loading" id="loading">Building model…</div>
+    <div class="hud"><b id="count">01 / 08</b><span>Drag to rotate · Scroll to zoom</span></div>
+  </section>
+
+  <aside class="info" id="info" aria-live="polite">
+    <div>
+      <p class="eyebrow swap" id="i-cat"></p>
+      <h1><span>RE:BUILD 01</span><span class="swap" id="i-name"></span></h1>
+    </div>
+    <p class="desc swap" id="i-desc"></p>
+    <dl class="specs swap" id="i-specs"></dl>
+    <div>
+      <p class="label">Colours</p>
+      <div class="chips swap" id="i-chips"></div>
+    </div>
+    <fieldset style="border:0;padding:0;margin:0;min-width:0">
+      <legend class="label" style="padding:0">Size EU</legend>
+      <div class="sizes" id="sizes"></div>
+    </fieldset>
+    <div class="buy">
+      <div class="price-row"><span class="label">Price</span><span class="price swap" id="i-price"></span></div>
+      <button class="cta" id="cta" type="button">Add to cart</button>
+      <p class="desc" id="status" role="status" style="font-size:13px"></p>
+    </div>
+  </aside>
+</main>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* ============================================================================
+   Models. `c` is the paint list for one shoe; `lug` and `stack` shape the sole.
+============================================================================ */
+const O = '#ff5a1f';
+const MODELS = [
+  { id: 'arctic-chalk', name: 'Arctic / Chalk', word: 'Arctic', cat: 'Pure Minimalist Runner', group: 'road', price: 145, bg: '#eceff2', ink: '#d5dce3',
+    desc: 'A white mesh Skin on a chalk Base, cut back to the essentials. The everyday runner that goes with everything you already own.',
+    specs: { Skin: 'AeroKnit', Core: 'Rebound', Base: 'Street', 'Weight / drop': '268 g / 8 mm' }, lug: 1, stack: 1,
+    c: { mesh: '#f1f2f1', mesh2: '#f6f6f5', cage: '#b9c9cb', counter: '#dfe3e3', accent: O, accent2: O, lace: '#f3d9d2', loop: O, toggle: O, tongue: '#e4e7e7', collar: '#e9ecec', lining: '#c9cfd1', label: '#f4f4f4', labelText: '#1d1f22', mid: '#f7f7f6', midTop: '#f7f7f6', wedge: '#f7f7f6', out: '#f0f0ee', outHeel: O, tab: '#f1f2f1' } },
+  { id: 'cobalt-street', name: 'Cobalt / Street', word: 'Cobalt', cat: 'Performance Modular', group: 'road', price: 140, bg: '#e7ecf7', ink: '#cad6f0',
+    desc: 'Cobalt mesh over a street Base with a grippy orange heel. Built for long city days that turn into evening runs.',
+    specs: { Skin: 'AeroKnit', Core: 'Stability', Base: 'Street', 'Weight / drop': '281 g / 8 mm' }, lug: 1.1, stack: 1,
+    c: { mesh: '#1d5fd6', mesh2: '#1a2440', cage: '#2a3040', counter: '#4b4f45', accent: '#ff4a22', accent2: '#ff4a22', lace: '#17181c', loop: '#e8482a', toggle: '#e8482a', tongue: '#1a2440', collar: '#1d5fd6', lining: '#101728', label: '#17181c', labelText: '#f2f2f2', mid: '#f4f4f2', midTop: '#3b3f47', wedge: '#f4f4f2', out: '#2a2d33', outHeel: '#ff4a22', tab: '#1a2440' } },
+  { id: 'desert-ochre', name: 'Desert Ochre', word: 'Desert', cat: 'Terracotta Terrain Edition', group: 'terrain', price: 155, bg: '#f4ece3', ink: '#e8d5c0',
+    desc: 'Ochre and terracotta on a gum-toned Base with deeper lugs. Made for dry trails, gravel and dust.',
+    specs: { Skin: 'TrekKnit', Core: 'Guard', Base: 'All-Terrain', 'Weight / drop': '312 g / 6 mm' }, lug: 1.7, stack: 1.08,
+    c: { mesh: '#c98a3e', mesh2: '#d9b78a', cage: '#d8c4a2', counter: '#3f454a', accent: '#b5492c', accent2: '#b5492c', lace: '#3a3d42', loop: '#b5492c', toggle: '#b5492c', tongue: '#b97a35', collar: '#b5492c', lining: '#7c3a26', label: '#b5492c', labelText: '#f6efe4', mid: '#41464b', midTop: '#41464b', wedge: '#e6dcc6', out: '#b98446', outHeel: '#b98446', tab: '#b5492c' } },
+  { id: 'earth-allterrain', name: 'Earth / All-Terrain', word: 'Earth', cat: 'All-Weather Expedition', group: 'terrain', price: 160, bg: '#e9eee6', ink: '#d1dcca',
+    desc: 'Forest green and sand on our toughest Base. It grips wet rock, sheds mud, and takes a fresh sole when the lugs wear down.',
+    specs: { Skin: 'ShieldShell', Core: 'Guard', Base: 'All-Terrain', 'Weight / drop': '324 g / 6 mm' }, lug: 1.8, stack: 1.08,
+    c: { mesh: '#2e5b3b', mesh2: '#55683f', cage: '#cdbb93', counter: '#3a3d3b', accent: '#b5472a', accent2: '#b5472a', lace: '#2b2d2f', loop: '#b5472a', toggle: '#b5472a', tongue: '#27452f', collar: '#1f3d2a', lining: '#152a1d', label: '#2b2d2f', labelText: '#efeadb', mid: '#3d4144', midTop: '#3d4144', wedge: '#cdbb93', out: '#34373a', outHeel: '#b5472a', tab: '#1f3d2a' } },
+  { id: 'triple-carbon', name: 'Triple Carbon', word: 'Carbon', cat: 'Stealth Technical Edition', group: 'technical', price: 165, bg: '#e8e8ea', ink: '#d3d3d8',
+    desc: 'Black on black, with a single orange pull tab. The quietest pair in the line, made for the commute and late nights.',
+    specs: { Skin: 'ShieldShell', Core: 'Stability', Base: 'Street', 'Weight / drop': '290 g / 8 mm' }, lug: 1.2, stack: 1,
+    c: { mesh: '#1d1e22', mesh2: '#222327', cage: '#3a3c42', counter: '#2c2d32', accent: '#33353a', accent2: '#4a4c52', lace: '#111214', loop: '#2c2d32', toggle: O, tongue: '#18191c', collar: '#232428', lining: '#0c0c0e', label: '#2c2d32', labelText: '#8d9097', mid: '#2b2c30', midTop: '#3b3d42', wedge: '#2b2c30', out: '#3d3f44', outHeel: '#3d3f44', tab: '#232428' } },
+  { id: 'emerald-court', name: 'Emerald / Court', word: 'Emerald', cat: 'Modular Court Edition', group: 'court', price: 150, bg: '#e3eee8', ink: '#c4dbce',
+    desc: 'A deep green Skin on a flat white court Base. Low-profile grip for courts, studios and pavement.',
+    specs: { Skin: 'AeroKnit', Core: 'Flex', Base: 'Court', 'Weight / drop': '274 g / 4 mm' }, lug: 0.7, stack: 0.96,
+    c: { mesh: '#1f6b46', mesh2: '#141a28', cage: '#151a26', counter: '#101319', accent: '#ff7a1a', accent2: '#ff7a1a', lace: '#ff7a1a', loop: '#ff7a1a', toggle: '#ff7a1a', tongue: '#17402c', collar: '#1f6b46', lining: '#0d2418', label: '#101319', labelText: '#f4f4f4', mid: '#f6f6f4', midTop: '#f6f6f4', wedge: '#f6f6f4', out: '#efefec', outHeel: '#efefec', tab: '#101319' } },
+  { id: 'sage-slate', name: 'Sage / Slate', word: 'Sage', cat: 'Architectural Mist Edition', group: 'road', price: 150, bg: '#e8eeec', ink: '#cfdcd7',
+    desc: 'Soft sage over a slate-gray heel. A calm colorway with full cushioning for long days on your feet.',
+    specs: { Skin: 'FogShell', Core: 'Cushion', Base: 'Street', 'Weight / drop': '279 g / 10 mm' }, lug: 1, stack: 1.06,
+    c: { mesh: '#b9c6af', mesh2: '#c9d3c0', cage: '#8d9da3', counter: '#7b8a91', accent: '#ff6a24', accent2: '#ff6a24', lace: '#6f7c82', loop: '#ff6a24', toggle: '#ff6a24', tongue: '#a7b59e', collar: '#aab8a2', lining: '#77857c', label: '#4c5a61', labelText: '#f2f4f1', mid: '#f5f5f3', midTop: '#f5f5f3', wedge: '#5b6a72', out: '#5b6a72', outHeel: '#5b6a72', tab: '#aab8a2' } },
+  { id: 'charcoal-volt', name: 'Charcoal / Volt', word: 'Volt', cat: 'High-Vis Technical', group: 'technical', price: 155, bg: '#eef0e4', ink: '#dae2bd',
+    desc: 'A charcoal Skin with volt laces and a red heel. High-visibility details for early mornings and late runs.',
+    specs: { Skin: 'ShieldShell', Core: 'Rebound', Base: 'Street', 'Weight / drop': '285 g / 8 mm' }, lug: 1.2, stack: 1,
+    c: { mesh: '#3c4047', mesh2: '#30333a', cage: '#17181c', counter: '#17181c', accent: '#ff4a2a', accent2: '#d6f23a', lace: '#d6f23a', loop: '#d6f23a', toggle: '#d6f23a', tongue: '#2a2d33', collar: '#2a2d33', lining: '#111215', label: '#17181c', labelText: '#f2f2f2', mid: '#80848a', midTop: '#80848a', wedge: '#80848a', out: '#2a2c31', outHeel: '#ff4a2a', tab: '#17181c' } },
+];
+const FILTERS = [['all', 'All models'], ['road', 'Road'], ['terrain', 'Terrain'], ['court', 'Court'], ['technical', 'Technical']];
+const VIEWS = [['hero', 'Three-quarter', Math.PI - 0.42, 1.36], ['side', 'Side', Math.PI, 1.48], ['front', 'Front', Math.PI / 2 + 0.12, 1.34], ['back', 'Back', -Math.PI / 2 - 0.2, 1.3], ['top', 'Top', Math.PI, 0.16], ['sole', 'Sole', Math.PI, 2.86]];
+
+/* ============================================================================
+   Shoe shape. t runs heel (0) to toe (1); theta sweeps a cross-section from one
+   side (0), over the top (PI/2), to the other side (PI).
+============================================================================ */
+const L = 3, NT = 150, NS = 80, OUT = 0.055;
+const T0 = 0.2, RT = 0.17, RV = 0.85; // ankle opening, as an ellipse in (t, theta)
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const X = (t) => (t - 0.5) * L;
+// Rings bunch up toward the heel and toe, and the end rings have zero width, so both ends close
+const tAt = (i) => { const u = i / NT; return lerp(u, 0.5 - 0.5 * Math.cos(Math.PI * u), 0.65); };
+
+function curve1(pts, t) {
+  let i = 0;
+  while (i < pts.length - 2 && t > pts[i + 1][0]) i++;
+  const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+  const span = p2[0] - p1[0], u = clamp((t - p1[0]) / span), u2 = u * u, u3 = u2 * u;
+  const m1 = ((p2[1] - p0[1]) / (p2[0] - p0[0])) * span, m2 = ((p3[1] - p1[1]) / (p3[0] - p1[0])) * span;
+  return (2 * u3 - 3 * u2 + 1) * p1[1] + (u3 - 2 * u2 + u) * m1 + (-2 * u3 + 3 * u2) * p2[1] + (u3 - u2) * m2;
+}
+const HEIGHT = [[0, 0.94], [0.1, 1.01], [0.22, 1.04], [0.36, 1.02], [0.44, 0.88], [0.56, 0.68], [0.7, 0.5], [0.84, 0.38], [0.94, 0.3], [1, 0.2]];
+
+function halfW(t) {
+  const body = lerp(0.4, 0.52, smooth(0.25, 0.68, t)) - 0.05 * Math.exp(-(((t - 0.4) / 0.12) ** 2));
+  const heel = t < 0.16 ? (1 - (1 - t / 0.16) ** 2.2) ** (1 / 2.2) : 1;
+  const toe = t > 0.7 ? Math.max(0, 1 - ((t - 0.7) / 0.3) ** 2.7) ** (1 / 2.7) : 1;
+  return body * heel * toe;
+}
+const ground = (t) => 0.2 * clamp((t - 0.66) / 0.34) ** 2 + 0.06 * clamp((0.14 - t) / 0.14) ** 2;
+const midTh = (t, k) => lerp(0.45, 0.25, smooth(0.12, 0.8, t)) * (1 - 0.35 * smooth(0.9, 1, t)) * k;
+const midTop = (t, k) => ground(t) + OUT + midTh(t, k);
+
+function upperPoint(t, th, k) {
+  const w = halfW(t) * 0.95, H = curve1(HEIGHT, t), c = Math.cos(th), s = Math.max(0, Math.sin(th));
+  if (w < 1e-6) return new THREE.Vector3(X(t), midTop(t, k) - 0.03 + H * s ** 0.8 * (t > 0.5 ? 0.5 : 1), 0);
+  const a = lerp(0.72, 0.9, smooth(0.3, 0.7, t));
+  const yy = H * s ** 0.8;
+  const hf = yy / H, heel = 1 - smooth(0, 0.18, t);
+  const lean = (0.15 * hf ** 2 - 0.05 * Math.sin(Math.PI * hf)) * heel; // the heel bulges, then leans toward the ankle
+  return new THREE.Vector3(X(t) + lean, midTop(t, k) - 0.03 + yy, w * Math.sign(c) * Math.abs(c) ** a);
+}
+// Point on the upper plus its local frame, optionally lifted off the surface
+function frame(t, th, k, off = 0) {
+  const e = 1e-3, p = upperPoint(t, th, k);
+  const dt = upperPoint(Math.min(0.999, t + e), th, k).sub(upperPoint(Math.max(0.001, t - e), th, k)).normalize();
+  const ds = upperPoint(t, Math.min(Math.PI, th + e), k).sub(upperPoint(t, Math.max(0, th - e), k)).normalize();
+  const n = new THREE.Vector3().crossVectors(dt, ds).normalize();
+  if (n.y * Math.sin(th) + n.z * Math.cos(th) < 0) n.negate();
+  return { p: p.addScaledVector(n, off), n, dt, ds };
+}
+const S = (t, th, k, off = 0) => frame(t, th, k, off).p;
+const tongueOff = (t) => (t < 0.52 ? 0.055 + 0.11 * ((0.52 - t) / 0.185) ** 2 : 0);
+
+function buildUpper(k) {
+  const pos = [], uv = [], idx = [];
+  for (let i = 0; i <= NT; i++) {
+    const t = tAt(i);
+    for (let j = 0; j <= NS; j++) {
+      const th = (j / NS) * Math.PI, p = upperPoint(t, th, k);
+      const d = 1 - ((t - T0) / RT) ** 2 - ((th - Math.PI / 2) / RV) ** 2;
+      if (d > 0) p.y -= 0.46 * smooth(0, 0.3, d); // sink the ankle opening into the shell
+      pos.push(p.x, p.y, p.z);
+      uv.push(t, j / NS);
+    }
+  }
+  for (let i = 0; i < NT; i++) for (let j = 0; j < NS; j++) {
+    const a = i * (NS + 1) + j, b = a + NS + 1;
+    idx.push(a, b, a + 1, a + 1, b, b + 1);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+// A closed band lofted along the shoe: used for the midsole and the outsole
+function buildSole(yBottom, yTop, widthScale, bulge, colorAt) {
+  const NV = 8, ring = 2 * (NV + 1) + 1, pos = [], uv = [], col = [], idx = [], c = new THREE.Color();
+  for (let i = 0; i <= NT; i++) {
+    const t = tAt(i), w = halfW(t) * widthScale, y0 = yBottom(t), y1 = yTop(t);
+    const pts = [];
+    for (let j = 0; j <= NV; j++) pts.push([1, j / NV]);
+    for (let j = NV; j >= 0; j--) pts.push([-1, j / NV]);
+    pts.push(pts[0]);
+    for (const [sgn, f] of pts) {
+      pos.push(X(t) + 0.07 * (1 - f) ** 2 * (1 - smooth(0, 0.12, t)), lerp(y0, y1, f), sgn * w * (1 + bulge(f, t))); // heel bevel
+      uv.push(t, f);
+      if (colorAt) { c.set(colorAt(t)); col.push(c.r, c.g, c.b); }
+    }
+  }
+  for (let i = 0; i < NT; i++) for (let j = 0; j < ring - 1; j++) {
+    const a = i * ring + j, b = a + ring;
+    idx.push(a, b, a + 1, a + 1, b, b + 1);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  if (colorAt) g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+// A box bent through map(s, v, w): s along its length, v across (-1..1), w through its thickness (0..1)
+function bentBox(map, nu = 14, nv = 8) {
+  const g = new THREE.BoxGeometry(1, 1, 1, nu, 1, nv), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const q = map(p.getX(i) + 0.5, p.getZ(i) * 2, p.getY(i) + 0.5);
+    p.setXYZ(i, q.x, q.y, q.z);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
+/* ============================================================================
+   Paint. The upper is unwrapped to a canvas: x is t, y is theta. Shapes are
+   given as (t, height fraction) and mirrored to both sides of the shoe.
+============================================================================ */
+const CW = 2048, CH = 1024;
+const hy = (f) => (2 / Math.PI) * Math.asin(clamp(f) ** 1.25);
+const P = (t, f, side) => [t * CW, (side ? 1 - hy(f) / 2 : hy(f) / 2) * CH];
+const BUMP = { mesh: '#6e6e6e', mesh2: '#6e6e6e', tongue: '#787878', cage: '#bcbcbc', counter: '#b0b0b0', accent: '#cdcdcd', accent2: '#dcdcdc', label: '#e6e6e6', labelText: '#bdbdbd', collar: '#a8a8a8', lining: '#262626' };
+
+function paintUpper(pal, bump) {
+  const cv = document.createElement('canvas');
+  cv.width = CW; cv.height = CH;
+  const ctx = cv.getContext('2d');
+  const shape = (pts, fill, o = {}) => {
+    for (const side of [0, 1]) {
+      const q = pts.map(([t, f]) => P(t, f, side)), n = q.length;
+      ctx.beginPath();
+      if (o.smooth) {
+        ctx.moveTo((q[n - 1][0] + q[0][0]) / 2, (q[n - 1][1] + q[0][1]) / 2);
+        for (let i = 0; i < n; i++) { const a = q[i], b = q[(i + 1) % n]; ctx.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); }
+      } else q.forEach((v, i) => (i ? ctx.lineTo(v[0], v[1]) : ctx.moveTo(v[0], v[1])));
+      ctx.closePath();
+      ctx.fillStyle = fill; ctx.fill();
+      if (o.stitch && !bump) { ctx.save(); ctx.setLineDash([7, 6]); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,0.38)'; ctx.stroke(); ctx.restore(); }
+      if (o.stitch && bump) { ctx.lineWidth = 3; ctx.strokeStyle = '#8a8a8a'; ctx.stroke(); }
+    }
+  };
+
+  // Mesh body, lighter toe, then the knit texture over both
+  ctx.fillStyle = pal.mesh; ctx.fillRect(0, 0, CW, CH);
+  shape([[0.6, 0], [0.64, 0.6], [0.7, 1], [1, 1], [1, 0]], pal.mesh2, { smooth: true });
+  const dot = document.createElement('canvas'); dot.width = dot.height = 10;
+  const dctx = dot.getContext('2d');
+  dctx.fillStyle = bump ? 'rgba(0,0,0,0.55)' : 'rgba(0,0,0,0.16)';
+  dctx.beginPath(); dctx.ellipse(3, 3, 2.6, 1.7, 0, 0, 7); dctx.fill();
+  dctx.beginPath(); dctx.ellipse(8, 8, 2.6, 1.7, 0, 0, 7); dctx.fill();
+  ctx.fillStyle = ctx.createPattern(dot, 'repeat'); ctx.fillRect(0, 0, CW, CH);
+
+  // Tongue showing through the throat, with ribs
+  shape([[0.375, 1], [0.385, 0.95], [0.75, 0.955], [0.775, 1]], pal.tongue);
+  ctx.strokeStyle = bump ? 'rgba(0,0,0,0.35)' : 'rgba(0,0,0,0.2)'; ctx.lineWidth = 5;
+  for (let t = 0.4; t < 0.75; t += 0.022) { ctx.beginPath(); ctx.moveTo(t * CW, CH * 0.4); ctx.lineTo(t * CW, CH * 0.6); ctx.stroke(); }
+
+  // Overlays: mudguard and toe cap, eyestay, cage straps, side swoop, heel counter
+  shape([[0.3, 0], [1, 0], [1, 1], [0.93, 1], [0.9, 0.62], [0.84, 0.32], [0.74, 0.22], [0.55, 0.19], [0.36, 0.17]], pal.cage);
+  shape([[0.34, 0.9], [0.37, 0.955], [0.76, 0.96], [0.8, 0.9], [0.74, 0.8], [0.4, 0.77]], pal.cage, { stitch: true });
+  shape([[0.405, 0.82], [0.475, 0.82], [0.45, 0.5], [0.41, 0.15], [0.33, 0.15], [0.37, 0.5]], pal.cage, { smooth: true, stitch: true });
+  shape([[0.55, 0.82], [0.615, 0.82], [0.6, 0.5], [0.59, 0.16], [0.51, 0.16], [0.53, 0.5]], pal.cage, { smooth: true, stitch: true });
+  shape([[0, 0], [0.25, 0], [0.22, 0.42], [0.12, 0.66], [0, 0.72]], pal.counter, { stitch: true });
+  shape([[0.02, 0.67], [0.2, 0.65], [0.37, 0.57], [0.37, 0.44], [0.2, 0.53], [0.02, 0.55]], pal.cage, { smooth: true });
+  shape([[0.17, 0], [0.41, 0], [0.35, 0.27], [0.25, 0.35]], pal.accent);
+  shape([[0.3, 0.47], [0.325, 0.53], [0.3, 0.6], [0.275, 0.53]], pal.accent2);
+
+  // Heel tick, then the RE:BUILD tag
+  for (const side of [0, 1]) {
+    const a = P(0.055, 0.44, side), b = P(0.105, 0.36, side), c = P(0.13, 0.2, side);
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo(b[0], b[1], c[0], c[1]);
+    ctx.lineCap = 'round'; ctx.lineWidth = 15; ctx.strokeStyle = pal.accent2; ctx.stroke();
+
+    const [lx, ly] = P(0.165, 0.5, side);
+    ctx.save();
+    ctx.translate(lx, ly);
+    ctx.rotate(side ? 0.1 : -0.1);
+    ctx.scale(-1, side ? 1 : -1);
+    ctx.fillStyle = pal.label; ctx.fillRect(-124, -25, 248, 50);
+    ctx.scale(1.5, 1);
+    ctx.font = '700 31px "Chakra Petch", "Arial Narrow", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = pal.labelText; ctx.fillText('RE:BUILD', 0, 2);
+    ctx.restore();
+  }
+
+  // Padded collar, then the lining inside the opening
+  const ell = (rx, ry, fill) => { ctx.beginPath(); ctx.ellipse(T0 * CW, CH / 2, rx * CW, (ry / Math.PI) * CH, 0, 0, 7); ctx.fillStyle = fill; ctx.fill(); };
+  ell(RT + 0.02, RV + 0.2, pal.collar);
+  ell(RT, RV, pal.lining);
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.flipY = false; tex.anisotropy = 8;
+  if (!bump) tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function paintMidsole(c, bump) {
+  const W = 1024, H = 256, cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+  const poly = (pts, fill) => { ctx.beginPath(); pts.forEach(([t, f], i) => (i ? ctx.lineTo(t * W, f * H) : ctx.moveTo(t * W, f * H))); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); };
+  ctx.fillStyle = bump ? '#909090' : c.mid; ctx.fillRect(0, 0, W, H);
+  poly([[0, 0.56], [0.5, 0.6], [0.82, 0.72], [1, 0.8], [1, 1], [0, 1]], bump ? '#a8a8a8' : c.midTop);
+  poly([[0.1, 0], [0.5, 0], [0.42, 0.5], [0.16, 0.56]], bump ? '#a0a0a0' : c.wedge);
+  // Sculpted groove and a flex slot
+  ctx.strokeStyle = bump ? '#3c3c3c' : 'rgba(0,0,0,0.14)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(0.06 * W, 0.5 * H); ctx.quadraticCurveTo(0.5 * W, 0.62 * H, 0.94 * W, 0.42 * H); ctx.stroke();
+  ctx.lineWidth = 15; ctx.strokeStyle = bump ? '#303030' : 'rgba(0,0,0,0.28)';
+  ctx.beginPath(); ctx.moveTo(0.345 * W, 0.3 * H); ctx.lineTo(0.385 * W, 0.3 * H); ctx.stroke();
+  const tex = new THREE.CanvasTexture(cv);
+  tex.flipY = false; tex.anisotropy = 8;
+  if (!bump) tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/* ============================================================================
+   Assemble one shoe
+============================================================================ */
+function buildShoe(model) {
+  const { c, stack: k, lug } = model, g = new THREE.Group();
+  const add = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
+  const flat = (color, rough = 0.6) => new THREE.MeshStandardMaterial({ color, roughness: rough });
+
+  add(buildUpper(k), new THREE.MeshStandardMaterial({ map: paintUpper(c, false), bumpMap: paintUpper(BUMP, true), bumpScale: 2.2, roughness: 0.82, side: THREE.DoubleSide }));
+
+  add(buildSole((t) => ground(t) + OUT, (t) => midTop(t, k), 1,
+    (f, t) => 0.06 * Math.sin(Math.PI * f) * (0.6 + 0.4 * f) + 0.035 * (1 - f) + 0.012 * Math.sin(t * 46) * Math.sin(Math.PI * f)),
+    new THREE.MeshStandardMaterial({ map: paintMidsole(c, false), bumpMap: paintMidsole(c, true), bumpScale: 1.6, roughness: 0.62 }));
+
+  const soleColor = (t) => (t < 0.34 ? c.outHeel : c.out);
+  add(buildSole(ground, (t) => ground(t) + OUT + 0.012, 1.02, (f) => 0.03 * (1 - f), soleColor), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }));
+
+  // Lugs along both edges
+  const lh = 0.05 * lug, lugMat = { [c.out]: flat(c.out, 0.9), [c.outHeel]: flat(c.outHeel, 0.9) };
+  for (let i = 0; i < 22; i++) {
+    const t = lerp(0.05, 0.95, i / 21), w = halfW(t);
+    if (w < 0.2) continue;
+    const slope = Math.atan((ground(t + 0.01) - ground(t - 0.01)) / (0.02 * L));
+    for (const sgn of [1, -1]) {
+      const m = add(new THREE.BoxGeometry(0.088, lh, 0.17), lugMat[soleColor(t)]);
+      m.position.set(X(t), ground(t) - lh / 2 + 0.008, sgn * w * 0.84);
+      m.rotation.z = slope;
+    }
+  }
+
+  // Collar padding around the opening
+  const rim = [];
+  for (let i = 0; i < 48; i++) { const a = (i / 48) * Math.PI * 2; rim.push(S(T0 + RT * Math.cos(a), Math.PI / 2 + RV * Math.sin(a), k, 0.012)); }
+  add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rim, true), 140, 0.033, 10, true), flat(c.collar, 0.85));
+
+  // Tongue, rising out of the throat
+  add(bentBox((s, v, w) => S(lerp(0.52, 0.335, s), Math.PI / 2 + v * 0.4 * (1 - 0.25 * s), k, 0.005 + 0.11 * s * s + w * 0.05)), flat(c.tongue, 0.85));
+
+  // Heel pull tab
+  const top = upperPoint(0.02, Math.PI / 2, k);
+  const tabPts = [[-0.03, -0.24], [-0.075, 0], [-0.06, 0.19], [0.02, 0.22], [0.055, 0.03], [0.045, -0.14]].map(([dx, dy]) => new THREE.Vector3(top.x + dx, top.y + dy, 0));
+  const tab = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(tabPts), 40, 0.02, 8);
+  tab.scale(1, 1, 2.8);
+  add(tab, flat(c.tab, 0.8));
+
+  // Eyelet loops and the bungee lacing between them
+  const laceMat = flat(c.lace, 0.7), loopMat = flat(c.loop, 0.55), rows = 5;
+  const eye = (i, sgn) => ({ t: lerp(0.71, 0.435, i / (rows - 1)), th: Math.PI / 2 + sgn * lerp(0.44, 0.5, i / (rows - 1)) });
+  const cord = (a, b) => {
+    const pts = [];
+    for (let j = 0; j <= 8; j++) {
+      const u = j / 8, t = lerp(a.t, b.t, u), th = lerp(a.th, b.th, u);
+      const over = smooth(0, 0.3, u) * smooth(1, 0.7, u);
+      pts.push(S(t, th, k, 0.03 + (tongueOff(t) + 0.012) * over));
+    }
+    add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.013, 6), laceMat);
+  };
+  for (let i = 0; i < rows; i++) {
+    for (const sgn of [1, -1]) {
+      const e = eye(i, sgn), f = frame(e.t, e.th, k, 0.02);
+      const m = add(new THREE.BoxGeometry(0.05, 0.03, 0.095), loopMat);
+      m.position.copy(f.p);
+      m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(f.dt, f.n, new THREE.Vector3().crossVectors(f.dt, f.n)));
+    }
+    if (i === 0) cord(eye(0, 1), eye(0, -1));
+    if (i < rows - 1) { cord(eye(i, 1), eye(i + 1, -1)); cord(eye(i, -1), eye(i + 1, 1)); }
+  }
+  // Both cords meet at the cord lock on the tongue
+  const lockAt = { t: 0.395, th: Math.PI / 2 }, lf = frame(lockAt.t, lockAt.th, k, tongueOff(lockAt.t) + 0.04);
+  cord(eye(rows - 1, 1), lockAt); cord(eye(rows - 1, -1), lockAt);
+  const lock = add(new THREE.BoxGeometry(0.075, 0.055, 0.12), flat(c.toggle, 0.45));
+  lock.position.copy(lf.p);
+  lock.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(lf.dt, lf.n, new THREE.Vector3().crossVectors(lf.dt, lf.n)));
+  const tail = add(new THREE.TorusGeometry(0.05, 0.012, 6, 20, Math.PI * 1.3), laceMat);
+  tail.position.copy(lf.p).addScaledVector(lf.dt, -0.07).addScaledVector(lf.n, 0.01);
+  tail.quaternion.copy(lock.quaternion);
+  tail.rotateX(Math.PI / 2); tail.rotateZ(Math.PI * 0.85);
+
+  g.position.y = lh - 0.008; // rest the lugs on the floor
+  const holder = new THREE.Group();
+  holder.add(g);
+  return holder;
+}
+
+/* ============================================================================
+   Scene
+============================================================================ */
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (id) => document.getElementById(id);
+const canvas = $('gl'), stageEl = canvas.parentElement;
+
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+} catch {
+  $('loading').textContent = 'This browser cannot show 3D (WebGL is off).';
+  throw new Error('WebGL unavailable');
+}
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const key = new THREE.DirectionalLight(0xffffff, 1.5);
+key.position.set(-2.2, 6, -3.4);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.radius = 9; key.shadow.bias = -0.0004; key.shadow.normalBias = 0.03;
+Object.assign(key.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 1, far: 14 });
+scene.add(key, new THREE.HemisphereLight(0xffffff, 0xdfe3e8, 0.45));
+
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.ShadowMaterial({ opacity: 0.2 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true;
+scene.add(floor);
+// A wide, very soft contact shadow under the real one
+const blobCv = document.createElement('canvas'); blobCv.width = blobCv.height = 256;
+const bctx = blobCv.getContext('2d'), grad = bctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+grad.addColorStop(0, 'rgba(24,24,27,0.5)'); grad.addColorStop(0.55, 'rgba(24,24,27,0.14)'); grad.addColorStop(1, 'rgba(24,24,27,0)');
+bctx.fillStyle = grad; bctx.fillRect(0, 0, 256, 256);
+const blob = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.9), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(blobCv), transparent: true, depthWrite: false }));
+blob.rotation.x = -Math.PI / 2; blob.position.y = 0.002;
+scene.add(blob);
+
+const TARGET = new THREE.Vector3(0, 0.7, 0);
+const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
+const sph = new THREE.Spherical(7.6, VIEWS[0][3], VIEWS[0][2]);
+camera.position.setFromSpherical(sph).add(TARGET);
+
+const controls = new OrbitControls(camera, canvas);
+controls.target.copy(TARGET);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.enablePan = false;
+controls.minDistance = 4.2; controls.maxDistance = 11;
+controls.maxPolarAngle = Math.PI - 0.12; controls.minPolarAngle = 0.08;
+controls.autoRotate = !reduce; controls.autoRotateSpeed = 0.7;
+controls.update();
+
+function resize() {
+  const w = stageEl.clientWidth, h = stageEl.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.fov = w / h < 1 ? 42 : 30; // pull back on tall, narrow stages
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stageEl);
+resize();
+
+/* ============================================================================
+   State and UI
+============================================================================ */
+const built = new Map();
+const getShoe = (i) => { if (!built.has(i)) built.set(i, buildShoe(MODELS[i])); return built.get(i); };
+let current = -1, incoming = null, outgoing = null, vel = 0, viewTween = null, filter = 'all';
+
+function setView(id) {
+  const v = VIEWS.find((x) => x[0] === id);
+  controls.autoRotate = false;
+  const from = new THREE.Spherical().setFromVector3(camera.position.clone().sub(TARGET));
+  let dTheta = v[2] - from.theta;
+  dTheta = Math.atan2(Math.sin(dTheta), Math.cos(dTheta)); // shortest way round
+  viewTween = { from, dTheta, phi: v[3], start: performance.now(), dur: reduce ? 1 : 900 };
+  document.querySelectorAll('#menu-view button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
+}
+
+function select(i) {
+  if (i === current) return;
+  const m = MODELS[i], shoe = getShoe(i);
+  if (incoming && incoming !== shoe) { if (outgoing) scene.remove(outgoing); outgoing = incoming; }
+  incoming = shoe;
+  shoe.visible = true;
+  shoe.position.y = current < 0 || reduce ? 0 : 3.4;
+  shoe.rotation.y = current < 0 || reduce ? 0 : -0.9;
+  vel = 0;
+  scene.add(shoe);
+  if (reduce && outgoing) { scene.remove(outgoing); outgoing = null; }
+  current = i;
+
+  document.body.style.setProperty('--bg', m.bg);
+  document.body.style.setProperty('--word', m.ink);
+  const word = $('word');
+  word.classList.add('is-out');
+  word.textContent = m.word;
+  requestAnimationFrame(() => requestAnimationFrame(() => word.classList.remove('is-out')));
+
+  const info = $('info');
+  info.classList.add('is-swapping');
+  setTimeout(() => {
+    $('i-cat').textContent = m.cat;
+    $('i-name').textContent = m.name;
+    $('i-desc').textContent = m.desc;
+    $('i-price').textContent = `€ ${m.price}`;
+    $('i-specs').innerHTML = Object.entries(m.specs).map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+    $('i-chips').innerHTML = [...new Set([m.c.mesh, m.c.cage, m.c.accent, m.c.lace, m.c.mid, m.c.out])].slice(0, 6).map((x) => `<i style="background:${x}"></i>`).join('');
+    info.classList.remove('is-swapping');
+  }, reduce ? 0 : 130);
+  $('count').textContent = `${String(i + 1).padStart(2, '0')} / ${String(MODELS.length).padStart(2, '0')}`;
+  $('status').textContent = '';
+  canvas.setAttribute('aria-label', `3D preview of RE:BUILD 01 ${m.name}. Drag to rotate, scroll to zoom.`);
+  document.querySelectorAll('.card').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.i) === i)));
+  document.querySelector(`.card[data-i="${i}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+}
+
+function setFilter(id) {
+  filter = id;
+  document.querySelectorAll('#menu-filter button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
+  const cards = [...document.querySelectorAll('.card')];
+  cards.forEach((b) => (b.hidden = id !== 'all' && MODELS[b.dataset.i].group !== id));
+  if (cards[current]?.hidden) select(Number(cards.find((b) => !b.hidden).dataset.i));
+}
+
+$('menu-filter').innerHTML = FILTERS.map(([id, name]) => `<li><button type="button" data-id="${id}" aria-pressed="${id === 'all'}">${name}<span>${id === 'all' ? MODELS.length : MODELS.filter((m) => m.group === id).length}</span></button></li>`).join('');
+$('menu-view').innerHTML = VIEWS.map(([id, name], i) => `<li><button type="button" data-id="${id}" aria-pressed="${i === 0}">${name}</button></li>`).join('');
+$('cards').innerHTML = MODELS.map((m, i) => `<button type="button" class="card" data-i="${i}" aria-pressed="false"><canvas width="250" height="150" aria-hidden="true"></canvas><b>${m.name}</b><em>€ ${m.price}</em></button>`).join('');
+$('sizes').innerHTML = [40, 41, 42, 43, 44, 45].map((s) => `<label><input type="radio" name="size" value="${s}" ${s === 42 ? 'checked' : ''}><span>${s}</span></label>`).join('');
+
+$('menu-filter').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setFilter(b.dataset.id); });
+$('menu-view').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setView(b.dataset.id); });
+$('cards').addEventListener('click', (e) => { const b = e.target.closest('.card'); if (b) select(Number(b.dataset.i)); });
+$('cta').addEventListener('click', () => { $('status').textContent = `Added ${MODELS[current].name}, EU ${document.querySelector('input[name=size]:checked').value}, to your cart.`; });
+canvas.addEventListener('pointerdown', () => { controls.autoRotate = false; viewTween = null; });
+canvas.addEventListener('wheel', () => { controls.autoRotate = false; }, { passive: true });
+canvas.addEventListener('keydown', (e) => {
+  const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  if (!step) return;
+  const visible = [...document.querySelectorAll('.card:not([hidden])')].map((b) => Number(b.dataset.i));
+  select(visible[(visible.indexOf(current) + step + visible.length) % visible.length]);
+});
+
+/* Thumbnails: each card shows a small render of its own model */
+function renderThumbs() {
+  const tr = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  tr.setSize(250, 150, false);
+  tr.outputColorSpace = THREE.SRGBColorSpace; tr.toneMapping = THREE.ACESFilmicToneMapping;
+  const ts = new THREE.Scene(), tc = new THREE.PerspectiveCamera(30, 250 / 150, 0.1, 40);
+  const d = new THREE.DirectionalLight(0xffffff, 2.2); d.position.set(-2, 5, -4);
+  ts.add(d, new THREE.HemisphereLight(0xffffff, 0xb8bcc4, 1.5));
+  tc.position.setFromSpherical(new THREE.Spherical(6.1, 1.42, Math.PI - 0.3)).add(TARGET); tc.lookAt(TARGET);
+  let i = 0;
+  const next = () => {
+    if (i >= MODELS.length) { tr.dispose(); tr.forceContextLoss(); return; }
+    const shoe = getShoe(i), parent = shoe.parent, y = shoe.position.y, ry = shoe.rotation.y;
+    const vis = shoe.visible;
+    shoe.position.y = 0; shoe.rotation.y = 0; shoe.visible = true;
+    ts.add(shoe); tr.render(ts, tc);
+    document.querySelector(`.card[data-i="${i}"] canvas`).getContext('2d').drawImage(tr.domElement, 0, 0);
+    ts.remove(shoe); shoe.position.y = y; shoe.rotation.y = ry; shoe.visible = vis;
+    if (parent) parent.add(shoe);
+    i++;
+    setTimeout(next, 30);
+  };
+  next();
+}
+
+/* Frame loop */
+let last = performance.now();
+function tick(now) {
+  const dt = Math.min(0.033, (now - last) / 1000); last = now;
+  if (outgoing && !reduce) {
+    // The old shoe lifts out first, so the two never cross
+    outgoing.position.y += (2 + outgoing.position.y * 14) * dt;
+    if (incoming) incoming.visible = false;
+    if (outgoing.position.y > 4.4) { scene.remove(outgoing); outgoing = null; }
+    blob.material.opacity = clamp(1 - outgoing?.position.y / 2.4 || 0);
+  } else if (incoming && !reduce) {
+    // Then the new one drops in on a spring and unwinds its spin
+    incoming.visible = true;
+    vel += (-95 * incoming.position.y - 14 * vel) * dt;
+    incoming.position.y += vel * dt;
+    incoming.rotation.y *= Math.exp(-5 * dt);
+    if (Math.abs(incoming.position.y) < 0.002 && Math.abs(vel) < 0.01) incoming.position.y = Math.sin(now / 900) * 0.012 + 0.012;
+    blob.material.opacity = clamp(1 - incoming.position.y / 2.4);
+    blob.scale.setScalar(1 + clamp(incoming.position.y / 3) * 0.5);
+  }
+  if (viewTween) {
+    const u = clamp((now - viewTween.start) / viewTween.dur), e = 1 - (1 - u) ** 4;
+    sph.set(viewTween.from.radius, lerp(viewTween.from.phi, viewTween.phi, e), viewTween.from.theta + viewTween.dTheta * e);
+    camera.position.setFromSpherical(sph).add(TARGET);
+    if (u >= 1) viewTween = null;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  requestAnimationFrame(tick);
+}
+
+/* Start once the label font is ready, so the tag is painted in the right typeface */
+Promise.race([document.fonts.load('700 31px "Chakra Petch"'), new Promise((r) => setTimeout(r, 1500))]).finally(() => {
+  select(0);
+  $('loading').classList.add('is-done');
+  requestAnimationFrame(tick);
+  setTimeout(renderThumbs, 60);
+});
+</script>
+</body>
+</html>

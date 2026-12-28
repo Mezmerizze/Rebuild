@@ -633,7 +633,7 @@ fieldset { border: 0; padding: 0; min-width: 0; }
 .crop-skin { --cx: 150; --cy: 300; --cw: 2110; --ch: 940; }
 .crop-core { --cx: 270; --cy: 880; --cw: 1880; --ch: 420; }
 .crop-base { --cx: 250; --cy: 1200; --cw: 1900; --ch: 420; }
-.crop-stage { --cx: 150; --cy: 290; --cw: 2100; --ch: 1340; }
+.crop-stage { --cx: 150; --cy: 300; --cw: 2100; --ch: 1240; }
 .c-item-img .crop { width: 94%; transition: transform 220ms var(--ease-out); }
 .c-item-photo { mix-blend-mode: multiply; pointer-events: none; }
 .c-item[data-state="center"] .c-item-img .crop { transform: translateY(-2px) scale(1.04); }
@@ -667,8 +667,10 @@ fieldset { border: 0; padding: 0; min-width: 0; }
 .shoe-stage { position: relative; width: 100%; }
 .pv-layer { position: absolute; inset: 0; pointer-events: none; }
 .pv-img { opacity: 0; user-select: none; -webkit-user-drag: none; }
-/* The core sits mostly under the skin, so it rests a little lower to show between skin and base */
-.pv-layer[data-layer="core"] .pv-img { transform: translateY(7%) scale(1.07); transform-origin: 50% 61%; }
+/* Pull skin, core and base tightly together so the three layers read as one assembled shoe */
+.pv-layer[data-layer="skin"] .pv-img { transform: translateY(1%); }
+.pv-layer[data-layer="core"] .pv-img { transform: translateY(6%) scale(1.07); transform-origin: 50% 61%; }
+.pv-layer[data-layer="base"] .pv-img { transform: translateY(-7.5%); }
 .pv-img[data-state="in"] { opacity: 1; transition: opacity 260ms ease-out 60ms; }
 .pv-img[data-state="out"] { opacity: 0; transition: opacity 200ms ease-in; }
 @media (prefers-reduced-motion: no-preference) {
